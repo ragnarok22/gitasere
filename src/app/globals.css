@@ -23,14 +23,15 @@ body {
   outline-offset: 3px;
 }
 
-/* Poster sunburst behind the headline: the only decorative piece on the site. */
+/* Poster sunburst behind the example video: the only decorative piece on the site. */
 .sunburst {
   background: repeating-conic-gradient(
     from 0deg at 50% 50%,
     var(--color-mango) 0deg 10deg,
     transparent 10deg 20deg
   );
-  border-radius: 50%;
+  /* The rays fade out, so the disc never shows an edge. */
+  mask-image: radial-gradient(closest-side, black 40%, transparent);
 }
 
 @keyframes cell-wave {

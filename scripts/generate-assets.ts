@@ -277,6 +277,13 @@ for (let bar = 0; bar < BARS; bar++) {
   bass(eighth(3), chord.root + 7, 1.4);
   bass(eighth(6), next.root, 2.4);
 
+  // Timbal fill into the next section.
+  if (bar % 4 === 3) {
+    for (const [step, position] of [4, 5, 6, 6.5, 7, 7.5].entries()) {
+      timbal(eighth(position), 330 - step * 22, 0.07 + step * 0.012);
+    }
+  }
+
   if (bar < 4) continue;
   // Conga tumbao: slap on 2, open tones on 4 and its "and".
   play(eighth(2), 0.08, 0.14, 0.2, (t) => (noise() - 0.5) * Math.exp(-t * 60));
@@ -307,13 +314,6 @@ for (let bar = 0; bar < BARS; bar++) {
       for (const [voice, note] of chord.notes.entries()) {
         trumpet(eighth(position), note, position === 6 ? 2 : 1, 0.03, (voice - 1) * 0.35);
       }
-    }
-  }
-
-  // Timbal fill into the next section.
-  if (bar % 4 === 3) {
-    for (const [step, position] of [4, 5, 6, 6.5, 7, 7.5].entries()) {
-      timbal(eighth(position), 330 - step * 22, 0.07 + step * 0.012);
     }
   }
 }

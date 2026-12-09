@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GET as getFile } from '../../src/app/api/renders/[id]/file/route';
+import { POST as postFile } from '../../src/app/api/renders/[id]/file/route';
 import { GET as getStatus } from '../../src/app/api/renders/[id]/route';
 import { POST as postRender } from '../../src/app/api/renders/route';
 import { GET as getStats } from '../../src/app/api/stats/[username]/route';
@@ -81,6 +81,15 @@ describe('API', () => {
     await expect(getAvatar('other')).rejects.toMatchObject({ code: 'upstream' });
   });
 
+  it('only allows the mock avatar host while its URL is valid', async () => {
+    vi.stubEnv('GITHUB_API_URL', 'http://localhost:4010/graphql');
+    avatarUrl = 'http://localhost:4010/photo.png';
+    await expect(getAvatar('mock-user')).resolves.toMatchObject({ type: 'image/png' });
+
+    vi.stubEnv('GITHUB_API_URL', 'not a URL');
+    await expect(getAvatar('mock-user')).rejects.toMatchObject({ code: 'upstream' });
+  });
+
   it('renders, serves the file once and rate limits requests', async () => {
     const created = await postRender(request({ username: 'asere' }));
     expect(created.status).toBe(202);
@@ -91,11 +100,13 @@ describe('API', () => {
     expect(await status.json()).toEqual({ state: 'done', progress: 1 });
 
     const filePath = renderQueue().get(id)?.filePath ?? '';
-    const file = await getFile(request(), params({ id }));
+    const fileRequest = () =>
+      new Request(`http://gitasere.test/api/renders/${id}/file`, { method: 'POST' });
+    const file = await postFile(fileRequest(), params({ id }));
     expect(file.headers.get('content-disposition')).toMatch(/gitasere-asere-\d{4}\.mp4/);
     expect(await file.text()).toBe('mp4');
     await expect(readFile(filePath)).rejects.toThrow();
-    expect((await getFile(request(), params({ id }))).status).toBe(404);
+    expect((await postFile(fileRequest(), params({ id }))).status).toBe(404);
     expect((await getStatus(request(), params({ id }))).status).toBe(404);
 
     expect((await postRender(request({}))).status).toBe(400);

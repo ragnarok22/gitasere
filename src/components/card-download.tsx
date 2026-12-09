@@ -10,11 +10,15 @@ type Status = 'idle' | 'working' | 'error';
 
 function save(blob: Blob, fileName: string) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = fileName;
-  link.click();
-  // Revoking right away can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  const url = URL.createObjectURL(blob);
+  try {
+    link.href = url;
+    link.download = fileName;
+    link.click();
+  } finally {
+    // Revoking right away can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 }
 
 export function CardDownload({ stats }: { stats: WrappedStats }) {

@@ -75,7 +75,7 @@ async function renderOnServer(
         : 'Empaquetando tu peliculón',
     );
   }
-  const file = await fetch(`/api/renders/${id}/file`, { signal });
+  const file = await fetch(`/api/renders/${id}/file`, { method: 'POST', signal });
   if (!file.ok) await readJson(file);
   return file.blob();
 }

@@ -4,7 +4,7 @@ import { renderQueue } from '../../../../../server/render-service';
 import { AppError } from '../../../../../shared/errors';
 
 /** The file is served once and deleted: the browser keeps its own copy. */
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const queue = renderQueue();
     const job = queue.get((await context.params).id);

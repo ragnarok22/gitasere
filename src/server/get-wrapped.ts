@@ -31,8 +31,14 @@ export async function getAvatar(username: string): Promise<{ type: string; data:
   const { avatarUrl } = await ownerCache.get(username, () => fetchOwner(username));
   const url = new URL(avatarUrl);
   // The URL comes from GitHub; in tests it may point at the mock server.
-  const mock = process.env.GITHUB_API_URL && new URL(process.env.GITHUB_API_URL).host;
-  if (url.host !== AVATAR_HOST && url.host !== mock) throw new AppError('upstream', url.host);
+  const mockUrl = process.env.GITHUB_API_URL;
+  let mockHost: string | undefined;
+  try {
+    if (mockUrl) mockHost = new URL(mockUrl).host;
+  } catch {
+    // An invalid override does not add an allowed host.
+  }
+  if (url.host !== AVATAR_HOST && url.host !== mockHost) throw new AppError('upstream', url.host);
 
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
   const type = response?.headers.get('content-type') ?? '';

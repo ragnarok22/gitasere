@@ -1,0 +1,43 @@
+import 'server-only';
+import { AppError } from '../shared/errors';
+import { computeStats } from '../stats/compute-stats';
+import type { WrappedStats } from '../stats/schema';
+import { usernameSchema } from '../stats/username';
+import { wrappedPeriod } from '../stats/year';
+import { TtlCache } from './cache';
+import { fetchActivity, fetchOwner } from './github/fetch-activity';
+
+const HOUR = 3_600_000;
+const statsCache = new TtlCache<WrappedStats>(HOUR, 500);
+const ownerCache = new TtlCache<Awaited<ReturnType<typeof fetchOwner>>>(HOUR, 500);
+
+export function parseUsername(value: unknown): string {
+  const parsed = usernameSchema.safeParse(value);
+  if (!parsed.success) throw new AppError('invalid_username');
+  return parsed.data.toLowerCase();
+}
+
+export function getWrapped(username: string, now = new Date()): Promise<WrappedStats> {
+  const period = wrappedPeriod(now);
+  return statsCache.get(`${username}:${period.year}`, async () =>
+    computeStats(await fetchActivity(username, period), period),
+  );
+}
+
+const AVATAR_HOST = 'avatars.githubusercontent.com';
+const MAX_AVATAR_BYTES = 2_000_000;
+
+export async function getAvatar(username: string): Promise<{ type: string; data: ArrayBuffer }> {
+  const { avatarUrl } = await ownerCache.get(username, () => fetchOwner(username));
+  const url = new URL(avatarUrl);
+  // The URL comes from GitHub; in tests it may point at the mock server.
+  const mock = process.env.GITHUB_API_URL && new URL(process.env.GITHUB_API_URL).host;
+  if (url.host !== AVATAR_HOST && url.host !== mock) throw new AppError('upstream', url.host);
+
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+  const type = response?.headers.get('content-type') ?? '';
+  if (!response?.ok || !type.startsWith('image/')) throw new AppError('upstream', 'avatar');
+  const data = await response.arrayBuffer();
+  if (data.byteLength > MAX_AVATAR_BYTES) throw new AppError('upstream', 'avatar too large');
+  return { type, data };
+}

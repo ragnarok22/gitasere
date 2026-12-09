@@ -1,0 +1,10 @@
+services:
+  gitasere:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env
+    restart: unless-stopped
+    # Chrome uses /dev/shm; Docker's default size is too small.
+    shm_size: 1gb
+    mem_limit: 3gb

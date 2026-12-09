@@ -1,0 +1,29 @@
+export const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+] as const;
+
+export const formatNumber = (value: number): string =>
+  String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+export const monthName = (month: number): string => MONTHS[month - 1] ?? '';
+
+/** `2026-03-14` → `14 de marzo`. */
+export const formatDay = (date: string): string =>
+  `${Number(date.slice(8, 10))} de ${monthName(Number(date.slice(5, 7)))}`;
+
+export const plural = (count: number, one: string, many: string): string =>
+  `${formatNumber(count)} ${count === 1 ? one : many}`;
+
+export const videoFileName = (username: string, year: number): string =>
+  `gitasere-${username}-${year}.mp4`;

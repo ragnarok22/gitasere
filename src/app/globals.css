@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f2e6cc;
+  --color-ink: #17130f;
+  --color-tomato: #dd3f26;
+  --color-teal: #0d6e6e;
+  --color-mango: #f4a62a;
+  --color-pink: #ec8fa6;
+  --font-slab: var(--font-alfa), serif;
+  --font-poster: var(--font-shoulders), sans-serif;
+  --font-mono: var(--font-plex), monospace;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-poster);
+}
+
+:focus-visible {
+  outline: 4px solid var(--color-teal);
+  outline-offset: 3px;
+}
+
+/* Poster sunburst behind the headline: the only decorative piece on the site. */
+.sunburst {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    var(--color-mango) 0deg 10deg,
+    transparent 10deg 20deg
+  );
+  border-radius: 50%;
+}

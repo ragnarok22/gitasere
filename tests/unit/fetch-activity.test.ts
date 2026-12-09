@@ -1,0 +1,106 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchActivity } from '../../src/server/github/fetch-activity';
+import { wrappedPeriod } from '../../src/stats/year';
+
+const period = wrappedPeriod(new Date('2026-02-10T00:00:00Z'));
+
+const owner = (type = 'User') => ({
+  repositoryOwner: { __typename: type, login: 'Asere', name: 'A', avatarUrl: 'https://x.test/a' },
+});
+
+const repo = (id: string, isPrivate: boolean) => ({
+  repository: {
+    id,
+    nameWithOwner: `Asere/${id}`,
+    isPrivate,
+    visibility: isPrivate ? 'PRIVATE' : 'PUBLIC',
+  },
+  contributions: {
+    pageInfo: { hasNextPage: false },
+    nodes: [{ occurredAt: '2026-01-02T08:00:00Z', commitCount: 3 }],
+  },
+});
+
+function mockGitHub(responses: Record<string, unknown>) {
+  const calls: { query: string; variables: Record<string, unknown> }[] = [];
+  vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(init.body as string) as (typeof calls)[number];
+    calls.push(body);
+    const name = /query (\w+)/.exec(body.query)?.[1] ?? '';
+    const response = responses[name];
+    return response instanceof Response ? response : Response.json({ data: response });
+  });
+  return calls;
+}
+
+describe('fetchActivity', () => {
+  beforeEach(() => vi.stubEnv('GITHUB_TOKEN', 'test-token'));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  const base = {
+    Owner: owner(),
+    Commits: {
+      user: {
+        contributionsCollection: {
+          commitContributionsByRepository: [repo('open', false), repo('secret', true)],
+        },
+      },
+    },
+    Languages: { nodes: [{ id: 'open', languages: { edges: [] } }] },
+    Collaborations: { pullRequests: { issueCount: 4 }, issues: { issueCount: 1 } },
+  };
+
+  it('asks for one window per month and never queries private repositories', async () => {
+    const calls = mockGitHub(base);
+    const raw = await fetchActivity('asere', period);
+    expect(calls.filter((call) => call.query.includes('query Commits'))).toHaveLength(2);
+    expect(raw.repositories.map((r) => r.id)).toEqual(['open']);
+    expect(calls.find((call) => call.query.includes('query Languages'))?.variables.ids).toEqual([
+      'open',
+    ]);
+    expect(raw).toMatchObject({ login: 'Asere', pullRequests: 4, issues: 1, isPartial: false });
+  });
+
+  it('marks the result as partial when the 100 repository cap is hit', async () => {
+    mockGitHub({
+      ...base,
+      Commits: {
+        user: {
+          contributionsCollection: {
+            commitContributionsByRepository: Array.from({ length: 100 }, (_, i) =>
+              repo(`r${i}`, false),
+            ),
+          },
+        },
+      },
+    });
+    expect((await fetchActivity('asere', period)).isPartial).toBe(true);
+  });
+
+  it('carries on without PRs and issues when the search fails', async () => {
+    mockGitHub({ ...base, Collaborations: new Response(null, { status: 429 }) });
+    expect(await fetchActivity('asere', period)).toMatchObject({
+      pullRequests: null,
+      issues: null,
+    });
+  });
+
+  it.each([
+    [{ repositoryOwner: null }, 'user_not_found'],
+    [owner('Organization'), 'not_a_user'],
+    [new Response(null, { status: 403 }), 'rate_limited'],
+    [new Response(null, { status: 401 }), 'misconfigured'],
+    [new Response(null, { status: 500 }), 'upstream'],
+  ])('maps failures to error codes', async (response, code) => {
+    mockGitHub({ ...base, Owner: response });
+    await expect(fetchActivity('asere', period)).rejects.toMatchObject({ code });
+  });
+
+  it('requires a token', async () => {
+    vi.stubEnv('GITHUB_TOKEN', '');
+    await expect(fetchActivity('asere', period)).rejects.toMatchObject({ code: 'misconfigured' });
+  });
+});

@@ -71,3 +71,21 @@ describe('format', () => {
     expect(videoFileName('asere', 2026)).toBe('gitasere-asere-2026.mp4');
   });
 });
+
+describe('PR-only user', () => {
+  const stats = cases['PR-only'];
+
+  it('does not praise commits that do not exist', () => {
+    expect(videoCopy(stats).commits).toBe('El teclado cogió vacaciones');
+    expect(videoCopy(stats).outro).toBe('Suave también se llega');
+  });
+
+  it('lists only non-zero collaborations, in singular when there is one', () => {
+    expect(videoCopy({ ...stats, pullRequests: 1, issues: 0 }).collaborations).toEqual([
+      { kind: 'pullRequests', value: 1, label: 'pull request público' },
+    ]);
+    expect(videoCopy({ ...stats, pullRequests: null, issues: 2 }).collaborations).toEqual([
+      { kind: 'issues', value: 2, label: 'issues públicos' },
+    ]);
+  });
+});

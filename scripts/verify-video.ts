@@ -25,7 +25,8 @@ const checks: [string, boolean, unknown][] = [
     `${video?.width}×${video?.height}`,
   ],
   ['30 fps', video?.avg_frame_rate === '30/1', video?.avg_frame_rate],
-  ['yuv420p', String(video?.pix_fmt).startsWith('yuv'), video?.pix_fmt],
+  // `yuvj420p` is the full-range flavour of 4:2:0 that some browser encoders produce.
+  ['4:2:0 colour', ['yuv420p', 'yuvj420p'].includes(String(video?.pix_fmt)), video?.pix_fmt],
   ['AAC audio', audio?.codec_name === 'aac', audio?.codec_name],
   ['30–45 s', duration >= 30 && duration <= 45.1, duration],
 ];

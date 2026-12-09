@@ -66,6 +66,9 @@ enable it.
 
 Server-side rendering needs roughly 2–3 GB of RAM.
 
+An uncached user costs 10 to 55 points of GitHub's 5,000 per hour, so one token serves roughly 100 to
+500 new users per hour. Very active accounts can take around 40 seconds to load.
+
 ## How the numbers are computed
 
 - **Year:** the current one, from January 1st to today. During January the previous year is shown.

@@ -20,11 +20,27 @@ const byTier = {
   },
 } as const;
 
+function collaborations({ pullRequests, issues }: WrappedStats) {
+  const blocks = [
+    { kind: 'pullRequests', value: pullRequests ?? 0, one: 'pull request', many: 'pull requests' },
+    { kind: 'issues', value: issues ?? 0, one: 'issue', many: 'issues' },
+  ] as const;
+  return blocks
+    .filter(({ value }) => value > 0)
+    .map(({ kind, value, one, many }) => ({
+      kind,
+      value,
+      label: value === 1 ? `${one} público` : `${many} públicos`,
+    }));
+}
+
 export function videoCopy(stats: WrappedStats) {
   const { tier, longestStreak, busiestMonth, fridays } = stats;
   const days = longestStreak?.days ?? 0;
   return {
-    commits: byTier[tier].commits,
+    // A user with only PRs or issues is not in the `none` tier, but still has no commits.
+    commits: byTier[stats.totalCommits === 0 ? 'none' : tier].commits,
+    collaborations: collaborations(stats),
     outro: byTier[tier].outro,
     month: busiestMonth
       ? `En ${monthName(busiestMonth.month)} te pusiste pa' las cosas`

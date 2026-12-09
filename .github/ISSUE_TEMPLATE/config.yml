@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/ragnarok22/gitasere/security/policy
+    about: Follow the security policy to get in touch with the maintainer.

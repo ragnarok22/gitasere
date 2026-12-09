@@ -46,17 +46,17 @@ for (const folder of ['public/fonts', 'public/textures']) {
 writeFileSync('public/textures/grain.png', grain(540, 960));
 
 const fonts = [
-  ['alfa-slab-one', 'latin-400-normal'],
-  ['big-shoulders-display', 'latin-700-normal'],
-  ['big-shoulders-display', 'latin-900-normal'],
-  ['ibm-plex-mono', 'latin-500-normal'],
+  ['alfa-slab-one', 'latin-400-normal', ['woff2', 'woff']],
+  ['big-shoulders-display', 'latin-700-normal', ['woff2']],
+  ['big-shoulders-display', 'latin-900-normal', ['woff2']],
+  ['ibm-plex-mono', 'latin-500-normal', ['woff2', 'woff']],
 ] as const;
-for (const [family, variant] of fonts) {
+for (const [family, variant, formats] of fonts) {
   const source = `node_modules/@fontsource/${family}`;
-  copyFileSync(
-    `${source}/files/${family}-${variant}.woff2`,
-    `public/fonts/${family}-${variant}.woff2`,
-  );
+  for (const format of formats) {
+    const filename = `${family}-${variant}.${format}`;
+    copyFileSync(`${source}/files/${filename}`, `public/fonts/${filename}`);
+  }
   copyFileSync(`${source}/LICENSE`, `public/fonts/${family}.LICENSE.txt`);
 }
 console.log('Texture and fonts generated in public/.');

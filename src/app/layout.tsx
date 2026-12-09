@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { siteUrl } from './site-url';
 
 const alfa = localFont({
   src: '../../public/fonts/alfa-slab-one-latin-400-normal.woff2',
@@ -20,9 +21,9 @@ const plex = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'GitAsere · Tu año en GitHub, pero cubaneao',
-  description:
-    'Pon tu username de GitHub y llévate un video con tu año en commits. Sin registro y solo con datos públicos.',
+  metadataBase: siteUrl,
+  title: { default: 'GitAsere', template: '%s | GitAsere' },
+  icons: { icon: { url: '/gitasere-favicon.svg', type: 'image/svg+xml', sizes: 'any' } },
 };
 
 export const viewport: Viewport = { themeColor: '#dd3f26' };

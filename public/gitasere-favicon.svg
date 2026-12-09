@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GitAsere">
+  <defs>
+    <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="#1246A0" d="M0 0h64v64H0z"/>
+    <path fill="#205BB9" d="M0 13h64v10H0zM0 41h64v10H0z"/>
+    <path fill="#D62839" d="M0 0 39 32 0 64Z"/>
+  </g>
+  <g fill="none" stroke="#FFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 22v20M24 36c0-13 20-5 20-18"/>
+  </g>
+  <g fill="#FFF">
+    <circle cx="24" cy="17" r="5.5"/>
+    <circle cx="24" cy="47" r="5.5"/>
+    <circle cx="44" cy="17" r="5.5"/>
+  </g>
+</svg>

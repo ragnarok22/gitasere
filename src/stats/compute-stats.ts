@@ -1,3 +1,4 @@
+import { pickPersona } from './persona';
 import type { RawActivity, RawRepository } from './raw-activity';
 import type { ActivityTier, WrappedStats } from './schema';
 import type { WrappedPeriod } from './year';
@@ -45,10 +46,21 @@ export function computeStats(raw: RawActivity, period: WrappedPeriod): WrappedSt
   );
   const topMonthCommits = Math.max(...monthlyCommits);
 
-  const [topRepoId, topRepoCommits] = [...byRepo].sort((a, b) => b[1] - a[1])[0] ?? [];
-  const topRepository = topRepoId ? repositories.get(topRepoId) : undefined;
+  const topRepos = [...byRepo]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([id, commits]) => ({ name: repositories.get(id)?.nameWithOwner ?? id, commits }));
 
-  return {
+  const weekdayCommits = Array.from({ length: 7 }, () => 0);
+  for (const { date, commits } of days) {
+    const weekday = weekdayOf(date);
+    weekdayCommits[weekday] = (weekdayCommits[weekday] ?? 0) + commits;
+  }
+  const topWeekdayCommits = Math.max(...weekdayCommits);
+  // A tie has no favourite: picking one of them would be making it up.
+  const isTied = weekdayCommits.filter((commits) => commits === topWeekdayCommits).length > 1;
+
+  const stats = {
     username: raw.login,
     name: raw.name,
     year: period.year,
@@ -56,16 +68,15 @@ export function computeStats(raw: RawActivity, period: WrappedPeriod): WrappedSt
     isYearComplete: period.isComplete,
     totalCommits,
     reposCount: byRepo.size,
-    topRepo:
-      topRepository && topRepoCommits
-        ? { name: topRepository.nameWithOwner, commits: topRepoCommits }
-        : null,
+    topRepos,
     busiestDay,
     busiestMonth:
       topMonthCommits > 0
         ? { month: monthlyCommits.indexOf(topMonthCommits) + 1, commits: topMonthCommits }
         : null,
     monthlyCommits,
+    weekdayCommits,
+    favoriteWeekday: isTied ? null : weekdayCommits.indexOf(topWeekdayCommits),
     longestStreak: longestStreak(days.map((day) => day.date)),
     activeDays: days.length,
     fridays: fridayActivity(days),
@@ -76,12 +87,14 @@ export function computeStats(raw: RawActivity, period: WrappedPeriod): WrappedSt
     isPartial: raw.isPartial,
     tier: activityTier(totalCommits, (raw.pullRequests ?? 0) + (raw.issues ?? 0)),
   };
+  return { ...stats, persona: pickPersona(stats) };
 }
 
-const isFriday = (date: string): boolean => new Date(`${date}T00:00:00Z`).getUTCDay() === 5;
+/** 0 = Monday, 6 = Sunday. */
+const weekdayOf = (date: string): number => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 
 function fridayActivity(days: WrappedStats['days']): WrappedStats['fridays'] {
-  const fridays = days.filter((day) => isFriday(day.date));
+  const fridays = days.filter((day) => weekdayOf(day.date) === 4);
   return {
     commits: fridays.reduce((sum, day) => sum + day.commits, 0),
     busiest: fridays.reduce<WrappedStats['busiestDay']>(

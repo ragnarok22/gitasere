@@ -10,6 +10,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import { formatNumber } from '../shared/format';
+import { CUES } from './scene-plan';
 import { colors, fonts, safe } from './theme';
 
 export function useEnter(delay = 0) {
@@ -44,19 +45,107 @@ export function Rise({
   );
 }
 
-/** Flat ink background with paper grain and a striped wipe-in. */
+export type Transition = 'stripes' | 'sweep' | 'iris' | 'split' | 'blocks' | 'diagonal';
+
+const wipe = (frame: number, delay = 0, length = 10) =>
+  interpolate(frame, [delay, delay + length], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.cubic),
+  });
+
+/** Shapes that cover the frame when a scene starts and get out of the way. */
+function Curtain({ kind, accent }: { kind: Transition; accent: string }) {
+  const frame = useCurrentFrame();
+  if (frame > 20) return null;
+  const block = (key: string, style: CSSProperties) => (
+    <div key={key} style={{ position: 'absolute', ...style }} />
+  );
+  switch (kind) {
+    case 'stripes':
+      return [0, 1, 2, 3].map((index) =>
+        block(`stripe-${index}`, {
+          top: 0,
+          bottom: 0,
+          left: index * 270,
+          width: 271,
+          backgroundColor: index % 2 === 0 ? accent : colors.ink,
+          transform: `translateY(${-wipe(frame, index * 1.5) * 101}%)`,
+        }),
+      );
+    case 'sweep':
+      return [colors.ink, accent].map((color, index) =>
+        block(`sweep-${color}`, {
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: color,
+          transform: `translateX(${wipe(frame, 3 - index * 3, 12) * 101}%)`,
+        }),
+      );
+    case 'iris':
+      return block('iris', {
+        left: -660,
+        top: -240,
+        width: 2400,
+        height: 2400,
+        borderRadius: 1200,
+        backgroundColor: accent,
+        transform: `scale(${1 - wipe(frame, 0, 14)})`,
+      });
+    case 'split':
+      return [-1, 1].map((side) =>
+        block(`split-${side}`, {
+          left: 0,
+          right: 0,
+          top: side < 0 ? 0 : 960,
+          height: 961,
+          backgroundColor: side < 0 ? accent : colors.ink,
+          transform: `translateY(${side * wipe(frame, 0, 12) * 101}%)`,
+        }),
+      );
+    case 'blocks':
+      return Array.from({ length: 28 }, (_, index) => {
+        const column = index % 4;
+        const row = Math.floor(index / 4);
+        return block(`block-${index}`, {
+          left: column * 270,
+          top: row * 275,
+          width: 271,
+          height: 276,
+          backgroundColor: (column + row) % 2 === 0 ? accent : colors.ink,
+          transform: `scale(${1 - wipe(frame, (column + row) * 0.8, 8)})`,
+        });
+      });
+    case 'diagonal':
+      return block('diagonal', {
+        left: -700,
+        top: -300,
+        width: 2500,
+        height: 2500,
+        backgroundColor: accent,
+        transform: `translateY(${wipe(frame, 0, 14) * 2700}px) rotate(-18deg)`,
+      });
+  }
+}
+
+/** Flat ink background with paper grain and a transition curtain. */
 export function Poster({
   background,
   accent,
+  transition = 'stripes',
+  justify = 'center',
   decoration,
   children,
 }: {
   background: string;
   accent: string;
+  transition?: Transition;
+  justify?: CSSProperties['justifyContent'];
   decoration?: ReactNode;
   children: ReactNode;
 }) {
-  const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: background, overflow: 'hidden' }}>
       {decoration}
@@ -69,7 +158,7 @@ export function Poster({
           right: safe.side,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
+          justifyContent: justify,
           gap: 48,
         }}
       >
@@ -79,27 +168,7 @@ export function Poster({
         src={staticFile('textures/grain.png')}
         style={{ position: 'absolute', width: '100%', height: '100%' }}
       />
-      {[0, 1, 2, 3].map((stripe) => {
-        const progress = interpolate(frame, [stripe * 1.5, 9 + stripe * 1.5], [0, 1], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-          easing: Easing.inOut(Easing.cubic),
-        });
-        return progress >= 1 ? null : (
-          <div
-            key={stripe}
-            style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 0,
-              left: stripe * 270,
-              width: 271,
-              backgroundColor: stripe % 2 === 0 ? accent : colors.ink,
-              transform: `translateY(${-progress * 100}%)`,
-            }}
-          />
-        );
-      })}
+      <Curtain kind={transition} accent={accent} />
     </AbsoluteFill>
   );
 }
@@ -169,7 +238,7 @@ export function Counter({
   size,
   color,
   shadow,
-  delay = 6,
+  delay = CUES.count,
 }: {
   value: number;
   size: number;

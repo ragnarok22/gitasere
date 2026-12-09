@@ -3,18 +3,17 @@ import type { ComponentType } from 'react';
 import { AbsoluteFill, interpolate, Sequence, staticFile } from 'remotion';
 import type { WrappedStats } from '../stats/schema';
 import { Brand } from './primitives';
-import { planScenes, type SceneId, videoDuration } from './scene-plan';
+import { planScenes, type SceneId, SOUND_CUES, videoDuration } from './scene-plan';
 import { Calendar } from './scenes/calendar';
-import { Collaboration } from './scenes/collaboration';
+import { Card } from './scenes/card';
 import { Commits } from './scenes/commits';
 import { Friday } from './scenes/friday';
 import { Greeting } from './scenes/greeting';
 import { Languages } from './scenes/languages';
-import { Month } from './scenes/month';
-import { Repo } from './scenes/repo';
-import { Streak } from './scenes/streak';
-import { Summary } from './scenes/summary';
+import { Persona } from './scenes/persona';
+import { Repos } from './scenes/repos';
 import type { SceneProps } from './scenes/types';
+import { Weekday } from './scenes/weekday';
 import { colors, loadVideoFonts } from './theme';
 
 export type WrappedVideoProps = { stats: WrappedStats; avatarUrl: string };
@@ -23,13 +22,12 @@ const scenes: Record<SceneId, ComponentType<SceneProps>> = {
   greeting: Greeting,
   commits: Commits,
   calendar: Calendar,
-  month: Month,
-  streak: Streak,
+  weekday: Weekday,
   friday: Friday,
-  repo: Repo,
+  repos: Repos,
   languages: Languages,
-  collaboration: Collaboration,
-  summary: Summary,
+  persona: Persona,
+  card: Card,
 };
 
 /** Watermark colour over each scene's background. The last scene already includes the brand. */
@@ -37,12 +35,11 @@ const brandColor: Partial<Record<SceneId, string>> = {
   greeting: colors.paper,
   commits: colors.ink,
   calendar: colors.paper,
-  month: colors.paper,
-  streak: colors.ink,
+  weekday: colors.paper,
   friday: colors.ink,
-  repo: colors.ink,
+  repos: colors.ink,
   languages: colors.paper,
-  collaboration: colors.paper,
+  persona: colors.paper,
 };
 
 export function WrappedVideo({ stats, avatarUrl }: WrappedVideoProps) {
@@ -59,13 +56,22 @@ export function WrappedVideo({ stats, avatarUrl }: WrappedVideoProps) {
           })
         }
       />
-      {planScenes(stats).map(({ id, from, duration: length }) => {
+      {planScenes(stats).map(({ id, from, duration: length }, index) => {
         const Scene = scenes[id];
         const brand = brandColor[id];
+        const cues = [
+          ...(index > 0 ? [{ sound: 'whoosh', at: 0 } as const] : []),
+          ...(SOUND_CUES[id] ?? []),
+        ];
         return (
           <Sequence key={id} from={from} durationInFrames={length} name={id}>
             <Scene stats={stats} avatarUrl={avatarUrl} />
             {brand && <Brand color={brand} />}
+            {cues.map(({ sound, at }) => (
+              <Sequence key={`${sound}-${at}`} from={at} layout="none">
+                <Audio src={staticFile(`audio/${sound}.mp3`)} />
+              </Sequence>
+            ))}
           </Sequence>
         );
       })}

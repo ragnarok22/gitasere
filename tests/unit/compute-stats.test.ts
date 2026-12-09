@@ -25,7 +25,13 @@ describe('computeStats', () => {
     expect(stats.activeDays).toBe(3);
     expect(stats.busiestDay).toEqual({ date: '2026-03-01', commits: 7 });
     expect(stats.busiestMonth).toEqual({ month: 3, commits: 9 });
-    expect(stats.topRepo).toEqual({ name: 'asere/two', commits: 8 });
+    expect(stats.topRepos).toEqual([
+      { name: 'asere/two', commits: 8 },
+      { name: 'asere/one', commits: 6 },
+    ]);
+    // 2026-03-01 is a Sunday, 2026-03-02 a Monday and 2026-07-10 a Friday.
+    expect(stats.weekdayCommits).toEqual([2, 0, 0, 0, 5, 0, 7]);
+    expect(stats.favoriteWeekday).toBe(6);
     expect(wrappedStatsSchema.parse(stats)).toEqual(stats);
   });
 
@@ -82,6 +88,17 @@ describe('computeStats', () => {
     expect(stats.fridays).toEqual({ commits: 7, busiest: { date: '2026-03-13', commits: 5 } });
   });
 
+  it('has no favourite weekday when the top ones are tied', () => {
+    const stats = computeStats(
+      activity({
+        repositories: [repository('one')],
+        commitDays: [commit('one', '2026-03-02', 2), commit('one', '2026-03-03', 2)],
+      }),
+      period,
+    );
+    expect(stats.favoriteWeekday).toBeNull();
+  });
+
   it('estimates languages by weighting bytes with commits', () => {
     const stats = computeStats(
       activity({
@@ -109,7 +126,9 @@ describe('computeStats', () => {
     expect(stats).toMatchObject({
       tier: 'none',
       totalCommits: 0,
-      topRepo: null,
+      topRepos: [],
+      favoriteWeekday: null,
+      persona: 'resting',
       busiestDay: null,
       busiestMonth: null,
       longestStreak: null,

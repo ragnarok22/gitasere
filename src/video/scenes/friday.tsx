@@ -2,10 +2,11 @@ import { interpolate, useCurrentFrame } from 'remotion';
 import { formatDay, plural } from '../../shared/format';
 import { videoCopy } from '../copy';
 import { Headline, Label, Poster, Rise, useEnter } from '../primitives';
+import { CUES } from '../scene-plan';
 import { colors, fonts } from '../theme';
 import type { SceneProps } from './types';
 
-const RUN_AT = 36;
+const RUN_AT = CUES.fridayStamp;
 
 /** Friday joke: an imaginary workflow judges the real commits made on that day. */
 export function Friday({ stats }: SceneProps) {
@@ -22,7 +23,7 @@ export function Friday({ stats }: SceneProps) {
     ['Desplegar a producción', blocked ? 'cancelado' : 'ni lo intentaste'],
   ] as const;
   return (
-    <Poster background={colors.pink} accent={colors.ink}>
+    <Poster background={colors.pink} accent={colors.ink} transition="diagonal">
       <Rise>
         <Headline size={96} shadow={colors.paper}>
           {copy.fridayTitle}
@@ -79,7 +80,7 @@ export function Friday({ stats }: SceneProps) {
           {blocked ? 'DEPLOY CANCELADO' : 'FIN DE SEMANA A SALVO'}
         </Headline>
       </div>
-      <Rise delay={52}>
+      <Rise delay={46}>
         <Label>{copy.friday}</Label>
         {busiest && (
           <Label size={44}>

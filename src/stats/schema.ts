@@ -10,10 +10,13 @@ export const wrappedStatsSchema = z.object({
   isYearComplete: z.boolean(),
   totalCommits: count,
   reposCount: count,
-  topRepo: z.object({ name: z.string(), commits: count }).nullable(),
+  topRepos: z.array(z.object({ name: z.string(), commits: count })).max(3),
   busiestDay: z.object({ date: z.string(), commits: count }).nullable(),
   busiestMonth: z.object({ month: z.number().int().min(1).max(12), commits: count }).nullable(),
   monthlyCommits: z.array(count).length(12),
+  /** Commits per weekday, Monday first. */
+  weekdayCommits: z.array(count).length(7),
+  favoriteWeekday: z.number().int().min(0).max(6).nullable(),
   longestStreak: z.object({ days: count, start: z.string(), end: z.string() }).nullable(),
   activeDays: count,
   /** Commits made on Fridays, and the Friday with the most commits. */
@@ -29,6 +32,18 @@ export const wrappedStatsSchema = z.object({
   issues: count.nullable(),
   isPartial: z.boolean(),
   tier: z.enum(['none', 'low', 'medium', 'high']),
+  persona: z.enum([
+    'resting',
+    'relaxed',
+    'builder',
+    'collaborator',
+    'friday',
+    'weekend',
+    'polyglot',
+    'consistent',
+    'unstoppable',
+    'marathon',
+  ]),
 });
 
 export type WrappedStats = z.infer<typeof wrappedStatsSchema>;

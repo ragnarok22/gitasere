@@ -9,8 +9,11 @@ Spanish; the codebase is in English.
 ## Features
 
 - Real statistics from the GitHub GraphQL API: commits, repositories, busiest repository, busiest
-  month and day, longest streak, calendar, languages, pull requests and issues.
-- 1080 × 1920 video at 30 fps, H.264 + AAC, 30 to 45 seconds, with original music.
+  month and day, longest streak, favourite weekday, top three repositories, calendar, languages, pull
+  requests and issues.
+- 1080 × 1920 video at 30 fps, H.264 + AAC, about 36 seconds, with original music and sound effects.
+- A "persona of the year" picked from your most distinctive habit, and a shareable coder card as the
+  closing frame.
 - The Friday scene: a pretend GitHub Action that cancels deploys based on your Friday commits (the
   number is real, the workflow is a joke).
 - The video is rendered in your browser, with a server fallback.
@@ -78,7 +81,9 @@ An uncached user costs 10 to 55 points of GitHub's 5,000 per hour, so one token 
 - **Commits:** the ones GitHub counts as contributions (default branch or `gh-pages`, with an email
   linked to the account; commits in forks do not count).
 - **Streak, month and day:** commits only.
-- **Fridays:** based on the date GitHub records for each commit.
+- **Fridays and favourite weekday:** based on the date GitHub records for each commit.
+- **Persona:** each trait (Fridays, weekends, pull requests, languages, constancy, streak, single-day
+  bursts) is scored against a threshold and the strongest one wins. See `src/stats/persona.ts`.
 - **Languages (estimated):** GitHub does not say which language each commit touched. Each repository
   splits your commits across its languages by bytes of code.
 - **Pull requests and issues:** opened by you in public repositories during the year.

@@ -1,4 +1,4 @@
-import { formatNumber, monthName } from '../shared/format';
+import { formatNumber, monthName, plural, weekdayPlural } from '../shared/format';
 import type { WrappedStats } from '../stats/schema';
 
 const byTier = {
@@ -34,14 +34,83 @@ function collaborations({ pullRequests, issues }: WrappedStats) {
     }));
 }
 
+const stamps = { high: 'CANDELA', medium: 'EN TALLA', low: 'SUAVE', none: 'EN REPOSO' } as const;
+
+/** Persona titles avoid articles so they fit anyone. Every reason quotes a real number. */
+export function personaCopy(stats: WrappedStats): { title: string; reason: string } {
+  const { totalCommits, fridays, weekdayCommits, pullRequests, issues } = stats;
+  const percent = (value: number) => Math.round((value / totalCommits) * 100);
+  const weekend = (weekdayCommits[5] ?? 0) + (weekdayCommits[6] ?? 0);
+  const commits = plural(totalCommits, 'commit', 'commits');
+  switch (stats.persona) {
+    case 'resting':
+      return {
+        title: 'Cogiendo impulso',
+        reason: 'Sin actividad pública: energía guardada para el año que viene',
+      };
+    case 'relaxed':
+      return { title: 'Suave con sazón', reason: `${commits}, sin estrés y sin apuro` };
+    case 'builder':
+      return {
+        title: 'Mano en la masa',
+        reason: `${commits} en ${plural(stats.reposCount, 'repo', 'repos')}, sin mucha bulla`,
+      };
+    case 'collaborator':
+      return pullRequests
+        ? {
+            title: 'Máquina de PRs',
+            reason: `${plural(pullRequests, 'pull request', 'pull requests')} en repos públicos`,
+          }
+        : {
+            title: 'Voz que avisa',
+            reason: `${plural(issues ?? 0, 'issue', 'issues')} en repos públicos`,
+          };
+    case 'friday':
+      return {
+        title: 'Terror de los viernes',
+        reason: `El ${percent(fridays.commits)} % de tus commits cayó en viernes`,
+      };
+    case 'weekend':
+      return {
+        title: 'Candela de fin de semana',
+        reason: `El ${percent(weekend)} % de tus commits cayó en sábado o domingo`,
+      };
+    case 'polyglot':
+      return {
+        title: 'Políglota del barrio',
+        reason: `${stats.languages.filter((l) => l.share >= 0.05).length} lenguajes con peso propio`,
+      };
+    case 'consistent':
+      return {
+        title: 'Pura constancia',
+        reason: `${plural(stats.activeDays, 'día', 'días')} con commits este año`,
+      };
+    case 'unstoppable':
+      return {
+        title: 'Sin freno',
+        reason: `${plural(stats.longestStreak?.days ?? 0, 'día', 'días')} seguidos sin soltar el teclado`,
+      };
+    case 'marathon':
+      return {
+        title: 'Maratón con patas',
+        reason: `${formatNumber(stats.busiestDay?.commits ?? 0)} commits en un solo día`,
+      };
+  }
+}
+
 export function videoCopy(stats: WrappedStats) {
-  const { tier, longestStreak, busiestMonth, fridays } = stats;
+  const { tier, longestStreak, busiestMonth, fridays, favoriteWeekday } = stats;
   const days = longestStreak?.days ?? 0;
   return {
     // A user with only PRs or issues is not in the `none` tier, but still has no commits.
     commits: byTier[stats.totalCommits === 0 ? 'none' : tier].commits,
     collaborations: collaborations(stats),
     outro: byTier[tier].outro,
+    stamp: stamps[tier],
+    weekday:
+      favoriteWeekday === null
+        ? 'Todavía no tienes día favorito'
+        : `Los ${weekdayPlural(favoriteWeekday)} son lo tuyo`,
     month: busiestMonth
       ? `En ${monthName(busiestMonth.month)} te pusiste pa' las cosas`
       : 'Todavía no hay mes que destacar',

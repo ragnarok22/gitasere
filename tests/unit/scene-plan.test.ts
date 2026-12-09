@@ -14,7 +14,7 @@ const cases = {
   busy: statsFor({
     repositories: [repository('one')],
     commitDays: Array.from({ length: 28 }, (_, i) =>
-      commit('one', `2026-02-${String(i + 1).padStart(2, '0')}`, 40),
+      commit('one', `2026-02-${String(i + 1).padStart(2, '0')}`, i === 1 ? 41 : 40),
     ),
     pullRequests: 30,
     issues: 5,
@@ -39,7 +39,18 @@ describe('planScenes', () => {
 
   it('chains the scenes without gaps', () => {
     const scenes = planScenes(cases.busy);
-    expect(scenes).toHaveLength(10);
+    expect(scenes.map((scene) => scene.id)).toEqual([
+      'greeting',
+      'commits',
+      'calendar',
+      'weekday',
+      'friday',
+      'repos',
+      'languages',
+      'persona',
+      'card',
+    ]);
+    expect(videoDuration(cases.busy) / FPS).toBe(36);
     for (const [index, scene] of scenes.slice(1).entries()) {
       expect(scene.from).toBe((scenes[index]?.from ?? 0) + (scenes[index]?.duration ?? 0));
     }
@@ -50,7 +61,8 @@ describe('planScenes', () => {
       'greeting',
       'commits',
       'friday',
-      'summary',
+      'persona',
+      'card',
     ]);
   });
 });

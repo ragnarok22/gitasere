@@ -1,12 +1,20 @@
-import { formatDay, formatNumber, monthName, plural } from '../shared/format';
+import { formatDay, formatNumber, monthName, plural, weekdayName } from '../shared/format';
 import type { WrappedStats } from '../stats/schema';
+import { personaCopy } from '../video/copy';
 
 export function StatsSummary({ stats }: { stats: WrappedStats }) {
-  const { topRepo, busiestDay, busiestMonth, longestStreak, languages } = stats;
+  const { topRepos, busiestDay, busiestMonth, longestStreak, languages, favoriteWeekday } = stats;
   const rows: [string, string | null][] = [
     ['Commits públicos', formatNumber(stats.totalCommits)],
     ['Repositorios con commits', formatNumber(stats.reposCount)],
-    ['Repo más activo', topRepo && `${topRepo.name} (${formatNumber(topRepo.commits)})`],
+    ['Personaje del año', personaCopy(stats).title],
+    [
+      'Repos más activos',
+      topRepos.length
+        ? topRepos.map((repo) => `${repo.name} (${formatNumber(repo.commits)})`).join('\n')
+        : null,
+    ],
+    ['Día favorito', favoriteWeekday === null ? null : weekdayName(favoriteWeekday)],
     ['Mes con más commits', busiestMonth && monthName(busiestMonth.month)],
     ['Día con más commits', busiestDay && formatDay(busiestDay.date)],
     ['Racha más larga', longestStreak && plural(longestStreak.days, 'día', 'días')],
@@ -33,7 +41,9 @@ export function StatsSummary({ stats }: { stats: WrappedStats }) {
             className="flex flex-wrap justify-between gap-x-6 border-b-2 border-ink py-2"
           >
             <dt className="text-xl">{label}</dt>
-            <dd className="break-all text-right text-xl font-black">{value ?? 'sin datos'}</dd>
+            <dd className="max-w-full whitespace-pre-line break-words text-right text-xl font-black">
+              {value ?? 'sin datos'}
+            </dd>
           </div>
         ))}
       </dl>
@@ -50,6 +60,10 @@ export function StatsSummary({ stats }: { stats: WrappedStats }) {
             forks).
           </li>
           <li>La racha y los días de más actividad se miden solo con commits.</li>
+          <li>
+            El personaje del año sale del hábito que más destaca en tus cifras. Es para reírse, no
+            una evaluación.
+          </li>
           <li>
             Los lenguajes son una estimación: cada repo reparte tus commits según los bytes de
             código de cada lenguaje.

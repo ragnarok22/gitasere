@@ -12,29 +12,47 @@ export type SceneId =
   | 'greeting'
   | 'commits'
   | 'calendar'
-  | 'month'
-  | 'streak'
+  | 'weekday'
   | 'friday'
-  | 'repo'
+  | 'repos'
   | 'languages'
-  | 'collaboration'
-  | 'summary';
+  | 'persona'
+  | 'card';
 
 export type PlannedScene = { id: SceneId; from: number; duration: number };
+
+export type Sound = 'whoosh' | 'count' | 'stamp' | 'finale';
+
+/** Frames, relative to their scene, where something on screen makes a noise. */
+export const CUES = {
+  count: 6,
+  fridayStamp: 36,
+  personaReveal: 42,
+  cardStamp: 40,
+} as const;
+
+export const SOUND_CUES: Partial<Record<SceneId, { sound: Sound; at: number }[]>> = {
+  commits: [{ sound: 'count', at: CUES.count }],
+  friday: [{ sound: 'stamp', at: CUES.fridayStamp }],
+  persona: [{ sound: 'stamp', at: CUES.personaReveal }],
+  card: [
+    { sound: 'finale', at: 0 },
+    { sound: 'stamp', at: CUES.cardStamp },
+  ],
+};
 
 export function planScenes(stats: WrappedStats): PlannedScene[] {
   const hasCommits = stats.totalCommits > 0;
   const wanted: [SceneId, number, boolean][] = [
-    ['greeting', 8, true],
-    ['commits', 10, true],
-    ['calendar', 10, hasCommits],
-    ['month', 8, hasCommits],
-    ['streak', 8, hasCommits],
-    ['friday', 10, true],
-    ['repo', 8, stats.topRepo !== null],
-    ['languages', 8, stats.languages.length > 0],
-    ['collaboration', 6, (stats.pullRequests ?? 0) + (stats.issues ?? 0) > 0],
-    ['summary', 12, true],
+    ['greeting', 6, true],
+    ['commits', 7, true],
+    ['calendar', 14, hasCommits],
+    ['weekday', 6, stats.favoriteWeekday !== null],
+    ['friday', 8, true],
+    ['repos', 8, stats.topRepos.length > 0],
+    ['languages', 6, stats.languages.length > 0],
+    ['persona', 7, true],
+    ['card', 10, true],
   ];
   const scenes = wanted.filter(([, , visible]) => visible).map(([id, beats]) => ({ id, beats }));
 

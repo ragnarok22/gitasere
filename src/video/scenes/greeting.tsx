@@ -14,18 +14,22 @@ export function Greeting({ stats, avatarUrl }: SceneProps) {
       decoration={<Sunburst color={colors.mango} x={540} y={640} size={1900} />}
     >
       <div style={{ display: 'flex', justifyContent: 'center' }}>
+        {/* The ring is padding and the image rounds itself: the browser renderer does not clip
+            a child to the inner radius of a bordered box. */}
         <div
           style={{
             width: 500,
             height: 500,
+            padding: 22,
             borderRadius: 250,
-            overflow: 'hidden',
-            border: `22px solid ${colors.ink}`,
-            backgroundColor: colors.paper,
+            backgroundColor: colors.ink,
             transform: `scale(${pop})`,
           }}
         >
-          <Img src={avatarUrl} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <Img
+            src={avatarUrl}
+            style={{ width: 456, height: 456, borderRadius: 228, objectFit: 'cover' }}
+          />
         </div>
       </div>
       <Rise delay={14}>

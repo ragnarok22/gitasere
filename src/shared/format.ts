@@ -13,6 +13,22 @@ export const MONTHS = [
   'diciembre',
 ] as const;
 
+export const WEEKDAYS = [
+  'lunes',
+  'martes',
+  'miércoles',
+  'jueves',
+  'viernes',
+  'sábado',
+  'domingo',
+] as const;
+
+export const weekdayName = (weekday: number): string => WEEKDAYS[weekday] ?? '';
+
+/** `lunes` stays as is in the plural; only Saturday and Sunday take an `s`. */
+export const weekdayPlural = (weekday: number): string =>
+  `${weekdayName(weekday)}${weekday > 4 ? 's' : ''}`;
+
 export const formatNumber = (value: number): string =>
   String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 

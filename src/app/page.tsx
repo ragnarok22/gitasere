@@ -39,11 +39,7 @@ export default function Home() {
           </div>
           <div className="max-w-2xl border-4 border-ink bg-paper p-5 shadow-[10px_10px_0_var(--color-ink)] sm:p-7">
             <UsernameForm />
-            <p className="mt-4 text-xl leading-snug">
-              Escribe tu usuario para ver tus commits, tu racha y tu repo de cabecera en un video
-              vertical. Descárgalo en MP4, sin registro ni conectar tu cuenta. Solo usamos datos
-              públicos.
-            </p>
+            <p className="mt-4 text-xl leading-snug">Sin registro y solo con datos públicos.</p>
           </div>
         </div>
         {/* The width also follows the height of the window, so the whole phone stays in view. */}

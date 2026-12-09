@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatNumber, videoFileName } from '../../src/shared/format';
+import { cardFileName, formatDay, formatNumber, videoFileName } from '../../src/shared/format';
 import { computeStats } from '../../src/stats/compute-stats';
 import { wrappedPeriod } from '../../src/stats/year';
 import { videoCopy } from '../../src/video/copy';
@@ -81,6 +81,7 @@ describe('format', () => {
     expect(formatNumber(1245)).toBe('1.245');
     expect(formatDay('2026-03-04')).toBe('4 de marzo');
     expect(videoFileName('asere', 2026)).toBe('gitasere-asere-2026.mp4');
+    expect(cardFileName('asere', 2026)).toBe('gitasere-carnet-asere-2026.png');
   });
 });
 

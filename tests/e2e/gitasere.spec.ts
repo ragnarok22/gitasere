@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 
 async function search(page: Page, username: string) {
@@ -70,4 +71,18 @@ test('downloads a browser-rendered MP4', async ({ page }) => {
   });
   // If the browser can encode H.264, the server must not have been used.
   if (canEncode) expect(serverRenders).toHaveLength(0);
+});
+
+test('downloads the coder card as a story-sized PNG', async ({ page }) => {
+  await page.goto('/u/busy');
+  const downloading = page.waitForEvent('download', { timeout: 60_000 });
+  await page.getByRole('button', { name: 'Descargar mi carnet' }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^gitasere-carnet-busy-\d{4}\.png$/);
+  const file = test.info().outputPath(download.suggestedFilename());
+  await download.saveAs(file);
+  const png = await readFile(file);
+  expect(png.subarray(1, 4).toString()).toBe('PNG');
+  // Width and height live at fixed offsets in the PNG header.
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
 });

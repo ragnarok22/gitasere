@@ -41,5 +41,8 @@ export const formatDay = (date: string): string =>
 export const plural = (count: number, one: string, many: string): string =>
   `${formatNumber(count)} ${count === 1 ? one : many}`;
 
+export const cardFileName = (username: string, year: number): string =>
+  `gitasere-carnet-${username}-${year}.png`;
+
 export const videoFileName = (username: string, year: number): string =>
   `gitasere-${username}-${year}.mp4`;

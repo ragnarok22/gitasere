@@ -16,6 +16,7 @@ Spanish; the codebase is in English.
   closing frame.
 - The Friday scene: a pretend GitHub Action that cancels deploys based on your Friday commits (the
   number is real, the workflow is a joke).
+- The coder card can also be downloaded on its own as a 1080 × 1920 PNG, ready for stories.
 - The video is rendered in your browser, with a server fallback.
 
 ## Setup

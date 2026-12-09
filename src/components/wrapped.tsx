@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ERROR_MESSAGES } from '../shared/errors';
 import { type WrappedStats, wrappedStatsSchema } from '../stats/schema';
+import { CardDownload } from './card-download';
 import { DownloadPanel } from './download-panel';
 import { LoadingPoster } from './loading-poster';
 import { StatsSummary } from './stats-summary';
@@ -66,16 +67,17 @@ export function Wrapped({ username }: { username: string }) {
   }
 
   const { stats } = state;
-  // The video column shrinks on short screens so video and button always fit while stuck.
+  // The video column shrinks on short screens so video and buttons always fit while stuck.
   return (
-    <div className="mt-8 grid items-start gap-10 pb-36 md:grid-cols-[clamp(220px,calc((100dvh_-_13rem)*9/16),360px)_1fr] md:pb-0">
+    <div className="mt-8 grid items-start gap-10 pb-56 md:grid-cols-[clamp(220px,calc((100dvh_-_18rem)*9/16),360px)_1fr] md:pb-0">
       <div className="mx-auto flex w-full max-w-[360px] flex-col gap-6 md:sticky md:top-6">
         <div className="border-4 border-ink shadow-[10px_10px_0_var(--color-ink)]">
           <VideoPreview stats={stats} />
         </div>
-        {/* On phones the video would fill the screen, so only the button stays put. */}
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t-4 border-ink bg-paper p-4 md:static md:border-0 md:bg-transparent md:p-0">
+        {/* On phones the video would fill the screen, so only the buttons stay put. */}
+        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-3 border-t-4 border-ink bg-paper p-4 md:static md:border-0 md:bg-transparent md:p-0">
           <DownloadPanel stats={stats} />
+          <CardDownload stats={stats} />
         </div>
       </div>
       <div className="flex flex-col gap-6">

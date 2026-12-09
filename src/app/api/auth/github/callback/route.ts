@@ -11,7 +11,7 @@ export async function GET(request: Request) {
       'Set-Cookie',
       serializeCookie(STATE_COOKIE, '', { maxAge: 0, path: STATE_PATH }),
     );
-    const target = new URL('/mi-ano', app.SITE_URL);
+    const target = new URL('/mi-resumen', app.SITE_URL);
     try {
       const session = await completeLogin(request);
       const maxAge = Math.floor((session.expiresAt - Date.now()) / 1000);

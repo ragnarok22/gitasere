@@ -118,13 +118,17 @@ export async function fetchPrivateActivity(
   const listed = await listRepositories(token, period.year);
   let isPartial = listed.truncated;
   const window = { author: userId, since: period.from, until: period.to };
+  // A repository can vanish or be blocked (SAML, organization rules) after it was listed.
+  const skip = () => {
+    isPartial = true;
+  };
 
   const batches = Array.from(
     { length: Math.ceil(listed.ids.length / REPOSITORY_BATCH) },
     (_, index) => listed.ids.slice(index * REPOSITORY_BATCH, (index + 1) * REPOSITORY_BATCH),
   );
   const results = await mapLimit(batches, CONCURRENCY, (ids) =>
-    githubQuery(privateSchema, PRIVATE_REPOSITORIES_QUERY, { ids, ...window }, token),
+    githubQuery(privateSchema, PRIVATE_REPOSITORIES_QUERY, { ids, ...window }, token, skip),
   );
   const nodes = results
     .flatMap((result) => result.nodes)
@@ -153,6 +157,7 @@ export async function fetchPrivateActivity(
         PRIVATE_HISTORY_QUERY,
         { id: node.id, cursor: endCursor, ...window },
         token,
+        skip,
       );
       history = next.node?.defaultBranchRef?.target.history;
     }

@@ -41,7 +41,7 @@ them.
 
 ### Private repositories (optional)
 
-Visitors can sign in at `/mi-ano` and add their private repositories to their own recap. Without the
+Visitors can sign in at `/mi-resumen` and add their private repositories to their own recap. Without the
 variables below the option stays hidden.
 
 1. [Register a GitHub App](https://github.com/settings/apps/new):
@@ -49,12 +49,15 @@ variables below the option stays hidden.
      `http://localhost:3000` if you also develop with this app).
    - **Setup URL:** `<SITE_URL>/api/auth/github`, with **Redirect on update** checked, so the recap is
      read again after changing the shared repositories.
+   - **Request user authorization (OAuth) during installation:** unchecked. When checked, GitHub
+     ignores the Setup URL and every installation ends in a failed sign-in.
    - **Webhook:** unchecked.
    - **Repository permissions:** Contents, Metadata, Pull requests and Issues, all **read-only**.
    - **Where can this app be installed:** any account.
 2. Set `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` (generate one in the app settings),
    `GITHUB_APP_SLUG` (the last part of `github.com/apps/<slug>`), `SESSION_SECRET`
-   (`openssl rand -base64 32`) and `SITE_URL`.
+   (`openssl rand -base64 32`) and `SITE_URL`. All of them are needed in production too, including
+   `SITE_URL` on Vercel: if one is missing the option stays hidden.
 
 What happens with private data:
 

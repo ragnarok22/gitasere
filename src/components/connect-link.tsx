@@ -8,7 +8,7 @@ export function ConnectLink() {
   return (
     <p className="mt-2 text-xl leading-snug">
       ¿Y los privados?{' '}
-      <a href="/mi-ano" className="font-black underline">
+      <a href="/mi-resumen" className="font-black underline">
         Conecta tu GitHub
       </a>
       .

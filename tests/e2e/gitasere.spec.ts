@@ -40,12 +40,12 @@ test('adds private repositories after signing in, without naming them', async ({
   // 3 public commits plus 3 private ones.
   await expect(stats.locator('[data-stat="commits"] dd')).toHaveText('6');
   await expect(stats).toContainText('Repo privado');
-  await page.goto('/mi-ano?render=server');
+  await page.goto('/mi-resumen?render=server');
   await createAndVerify(page, 'quiet');
 
   await page.getByRole('button', { name: 'Desconectar' }).click();
   await expect(page).toHaveURL('/');
-  await page.goto('/mi-ano');
+  await page.goto('/mi-resumen');
   await expect(page.getByRole('link', { name: 'Conectar GitHub' })).toBeVisible();
 });
 

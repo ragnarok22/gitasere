@@ -190,7 +190,7 @@ describe('sign in', () => {
       );
 
     const ok = await back(`code=good&state=${state}`);
-    expect(ok.headers.get('location')).toBe(`${SITE}/mi-ano`);
+    expect(ok.headers.get('location')).toBe(`${SITE}/mi-resumen`);
     const set = ok.headers.getSetCookie().find((c) => c.startsWith('gitasere_session=')) ?? '';
     expect(openSession(set.split(';')[0]?.split('=')[1] ?? '', SECRET)).toMatchObject({
       token: 'user-token',
@@ -200,7 +200,7 @@ describe('sign in', () => {
 
     for (const query of ['code=good&state=forged', `code=bad&state=${state}`, `state=${state}`]) {
       const failed = await back(query);
-      expect(failed.headers.get('location')).toBe(`${SITE}/mi-ano?error=1`);
+      expect(failed.headers.get('location')).toBe(`${SITE}/mi-resumen?error=1`);
       expect(failed.headers.getSetCookie().join()).not.toContain('gitasere_session=');
     }
   });
@@ -250,6 +250,33 @@ describe('private activity', () => {
     expect(raw.repositories.map((repo) => repo.id)).toEqual(['kept']);
     expect(calls.filter((call) => call.url.includes('/installations/7/'))).toHaveLength(2);
   });
+
+  it.each(['NOT_FOUND', 'FORBIDDEN'])(
+    'keeps the rest when one repository answers %s',
+    async (type) => {
+      mockGitHub({ repositories: [repository('gone'), repository('kept')] });
+      const mocked = globalThis.fetch;
+      vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+        const response = await mocked(url, init);
+        const query = String(init?.body ?? '');
+        const errors = [{ type, message: 'unavailable' }];
+        if (query.includes('query PrivateRepositories')) {
+          const { data } = await response.json();
+          return Response.json({ data: { nodes: [null, data.nodes[1]] }, errors });
+        }
+        if (query.includes('query PrivateHistory')) {
+          return Response.json({ data: { node: null }, errors });
+        }
+        return response;
+      });
+      const raw = await fetchPrivateActivity(session(), period);
+      expect(raw.repositories.map((repo) => repo.id)).toEqual(['kept']);
+      expect(raw.commitDays).toEqual([
+        { repositoryId: 'kept', occurredAt: `${year}-01-02T00:00:00Z`, commitCount: 2 },
+      ]);
+      expect(raw.isPartial).toBe(true);
+    },
+  );
 
   it('asks to install the app when there is no installation', async () => {
     mockGitHub({ installations: [] });

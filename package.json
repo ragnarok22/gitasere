@@ -15,6 +15,7 @@
     "video:bundle": "pnpm audio:generate && tsx scripts/bundle-video.ts",
     "video:verify": "tsx scripts/verify-video.ts",
     "assets:generate": "tsx scripts/generate-assets.ts",
+    "poster:generate": "tsx scripts/generate-poster.ts",
     "audio:generate": "tsx scripts/generate-audio.ts"
   },
   "keywords": [

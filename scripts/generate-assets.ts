@@ -6,17 +6,23 @@ import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { random } from './random';
 
-/** Paper grain: nearly transparent ink dots. */
+/**
+ * Paper grain: nearly transparent ink dots. Visitors on slow connections download it, so it is an
+ * indexed PNG with 16 colours (light and dark ink, 8 opacities each) at 4 bits per pixel.
+ */
 function grain(width: number, height: number): Buffer {
   const next = random(1959);
-  const raw = Buffer.alloc((width * 4 + 1) * height);
+  const levels = 8;
+  const maxAlpha = 45;
+  const rowBytes = Math.ceil(width / 2) + 1;
+  const raw = Buffer.alloc(rowBytes * height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const offset = y * (width * 4 + 1) + 1 + x * 4;
       const value = next();
-      const dark = value < 0.5;
-      raw.fill(dark ? 20 : 255, offset, offset + 3);
-      raw[offset + 3] = Math.round(Math.abs(value - 0.5) ** 3 * 360);
+      const alpha = Math.abs(value - 0.5) ** 3 * 360;
+      const index = (value < 0.5 ? 0 : levels) + Math.round((alpha / maxAlpha) * (levels - 1));
+      const offset = y * rowBytes + 1 + (x >> 1);
+      raw[offset] = (raw[offset] ?? 0) | (x % 2 === 0 ? index << 4 : index);
     }
   }
   const chunk = (type: string, data: Buffer) => {
@@ -30,10 +36,16 @@ function grain(width: number, height: number): Buffer {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
-  header.set([8, 6, 0, 0, 0], 8);
+  header.set([4, 3, 0, 0, 0], 8);
+  const palette = [20, 255].flatMap((shade) => Array(levels * 3).fill(shade));
+  const opacity = Array.from({ length: levels * 2 }, (_, index) =>
+    Math.round(((index % levels) * maxAlpha) / (levels - 1)),
+  );
   return Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk('IHDR', header),
+    chunk('PLTE', Buffer.from(palette)),
+    chunk('tRNS', Buffer.from(opacity)),
     chunk('IDAT', deflateSync(raw, { level: 9 })),
     chunk('IEND', Buffer.alloc(0)),
   ]);

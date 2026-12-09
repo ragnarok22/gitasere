@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState, useTransition } from 'react';
 import { ERROR_MESSAGES } from '../shared/errors';
-import { usernameSchema } from '../stats/username';
+import { parseUsername } from '../stats/parse-username';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
@@ -14,17 +14,17 @@ export function UsernameForm() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = usernameSchema.safeParse(new FormData(event.currentTarget).get('username'));
-    if (!parsed.success) {
+    const username = parseUsername(new FormData(event.currentTarget).get('username'));
+    if (username === null) {
       setError(ERROR_MESSAGES.invalid_username);
       return;
     }
     setError(null);
-    startTransition(() => router.push(`/u/${parsed.data}`));
+    startTransition(() => router.push(`/u/${username}`));
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form action="/u" onSubmit={submit} noValidate>
       <label htmlFor="username" className="mb-2 block text-2xl font-bold">
         Tu username de GitHub
       </label>

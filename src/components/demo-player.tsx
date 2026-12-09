@@ -6,13 +6,12 @@ import { demoStats } from '../stats/demo-stats';
 import { FPS, HEIGHT, videoDuration, WIDTH } from '../video/scene-plan';
 import { WrappedVideo } from '../video/wrapped-video';
 
-/** Only rendered in the browser, so it can read the visitor's date and motion preference. */
+/** Only rendered in the browser, once the visitor asks for it, so it can read their date. */
 export default function DemoPlayer() {
   const inputProps = useMemo(
     () => ({ stats: demoStats(new Date()), avatarUrl: '/demo-avatar.svg' }),
     [],
   );
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
     <Player
       component={WrappedVideo}
@@ -21,9 +20,7 @@ export default function DemoPlayer() {
       compositionWidth={WIDTH}
       compositionHeight={HEIGHT}
       fps={FPS}
-      // A still visitor gets the greeting already in place, not the opening curtain.
-      initialFrame={reducedMotion ? 60 : 0}
-      autoPlay={!reducedMotion}
+      autoPlay
       initiallyMuted
       loop
       controls

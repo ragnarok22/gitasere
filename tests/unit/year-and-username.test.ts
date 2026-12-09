@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseUsername } from '../../src/stats/parse-username';
 import { usernameSchema } from '../../src/stats/username';
 import { monthWindows, wrappedPeriod } from '../../src/stats/year';
 
@@ -20,13 +21,16 @@ describe('wrappedPeriod', () => {
 
 describe('usernameSchema', () => {
   it.each(['torvalds', '@gaearon', ' a-b ', 'a'.repeat(39)])('accepts %j', (value) => {
-    expect(usernameSchema.safeParse(value).success).toBe(true);
+    const username = value.trim().replace(/^@/, '');
+    expect(usernameSchema.parse(value)).toBe(username);
+    expect(parseUsername(value)).toBe(username);
   });
 
   it.each(['', '-asere', 'a_b', 'a/b', 'a b', 'a'.repeat(40), 'x is:private'])(
     'rejects %j',
     (value) => {
       expect(usernameSchema.safeParse(value).success).toBe(false);
+      expect(parseUsername(value)).toBeNull();
     },
   );
 });

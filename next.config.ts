@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
+      // Files in public/ are revalidated on every visit by default, a round trip each on a slow
+      // link. Their names carry no hash, so they are cached for a week, not forever.
+      {
+        source: '/:file(fonts/.*|textures/.*|audio/.*|demo-poster.webp|demo-avatar.svg)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' },
+        ],
+      },
     ];
   },
 };

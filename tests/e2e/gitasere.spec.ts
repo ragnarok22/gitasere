@@ -86,3 +86,23 @@ test('downloads the coder card as a story-sized PNG', async ({ page }) => {
   // Width and height live at fixed offsets in the PNG header.
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
 });
+
+test('loads the example video only when asked, to spare slow connections', async ({ page }) => {
+  const textures: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/textures/')) textures.push(request.url());
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect(textures).toHaveLength(0);
+  await page.getByRole('button', { name: 'Ver el ejemplo' }).click();
+  await expect.poll(() => textures.length).toBeGreaterThan(0);
+});
+
+test.describe('before JavaScript arrives', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the form still takes you to your year', async ({ page }) => {
+    await search(page, '@quiet');
+    await expect(page).toHaveURL('/u/quiet');
+  });
+});

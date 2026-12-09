@@ -66,21 +66,23 @@ export function Wrapped({ username }: { username: string }) {
   }
 
   const { stats } = state;
+  // The video column shrinks on short screens so video and button always fit while stuck.
   return (
-    <div className="mt-8 grid items-start gap-10 md:grid-cols-[minmax(0,360px)_1fr]">
-      <div className="mx-auto w-full max-w-[360px] border-4 border-ink shadow-[10px_10px_0_var(--color-ink)]">
-        <VideoPreview stats={stats} />
-      </div>
-      <div className="flex flex-col gap-10">
-        <div>
-          <h1 className="font-slab text-5xl leading-tight">
-            Tu {stats.year}
-            <span className="block break-words text-2xl text-tomato">@{stats.username}</span>
-          </h1>
-          <div className="mt-6">
-            <DownloadPanel stats={stats} />
-          </div>
+    <div className="mt-8 grid items-start gap-10 pb-36 md:grid-cols-[clamp(220px,calc((100dvh_-_13rem)*9/16),360px)_1fr] md:pb-0">
+      <div className="mx-auto flex w-full max-w-[360px] flex-col gap-6 md:sticky md:top-6">
+        <div className="border-4 border-ink shadow-[10px_10px_0_var(--color-ink)]">
+          <VideoPreview stats={stats} />
         </div>
+        {/* On phones the video would fill the screen, so only the button stays put. */}
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t-4 border-ink bg-paper p-4 md:static md:border-0 md:bg-transparent md:p-0">
+          <DownloadPanel stats={stats} />
+        </div>
+      </div>
+      <div className="flex flex-col gap-6">
+        <h1 className="flex flex-wrap items-baseline justify-between gap-x-6 font-slab text-5xl leading-tight">
+          Tu {stats.year}
+          <span className="min-w-0 break-words text-2xl text-tomato">@{stats.username}</span>
+        </h1>
         <StatsSummary stats={stats} />
       </div>
     </div>

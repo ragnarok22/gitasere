@@ -55,7 +55,7 @@ export function DownloadPanel({ stats }: { stats: WrappedStats }) {
 
   if (state.status === 'done') {
     return (
-      <div className="flex flex-col items-start gap-3">
+      <div className="flex flex-col items-stretch gap-3 text-center">
         <a ref={link} href={state.url} download={fileName} className={buttonVariants()}>
           Descargar otra vez
         </a>
@@ -65,7 +65,7 @@ export function DownloadPanel({ stats }: { stats: WrappedStats }) {
   }
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="flex flex-col items-stretch gap-3 text-center">
       <Button onClick={generate}>Descargar mi peliculón</Button>
       {state.status === 'error' && (
         <p role="alert" className="bg-ink px-4 py-2 text-xl text-paper">

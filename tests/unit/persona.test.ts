@@ -6,6 +6,7 @@ import { cardName, personaCopy } from '../../src/video/copy';
 type Input = Parameters<typeof pickPersona>[0];
 
 const base: Input = {
+  includesPrivate: false,
   username: 'asere',
   name: null,
   year: 2026,

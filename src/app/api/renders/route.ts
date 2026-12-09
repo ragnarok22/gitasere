@@ -1,18 +1,29 @@
 import { z } from 'zod';
+import { requireSession } from '../../../server/auth/session';
 import { parseUsername } from '../../../server/get-wrapped';
 import { errorResponse, limits } from '../../../server/http';
-import { startRender } from '../../../server/render-service';
+import { startPrivateRender, startRender } from '../../../server/render-service';
 import { AppError } from '../../../shared/errors';
 
-const bodySchema = z.object({ username: z.string().max(100) });
+const bodySchema = z.union([
+  z.object({ private: z.literal(true) }),
+  z.object({ username: z.string().max(100) }),
+]);
 
 export async function POST(request: Request) {
   try {
     const body = bodySchema.safeParse(await request.json().catch(() => null));
     if (!body.success) throw new AppError('invalid_username');
-    const username = parseUsername(body.data.username);
+    let start: () => ReturnType<typeof startRender>;
+    if ('private' in body.data) {
+      const session = requireSession(request);
+      start = () => startPrivateRender(session);
+    } else {
+      const username = parseUsername(body.data.username);
+      start = () => startRender(username);
+    }
     limits.render(request.headers);
-    const job = await startRender(username);
+    const job = await start();
     return Response.json({ id: job.id }, { status: 202 });
   } catch (error) {
     return errorResponse(error);

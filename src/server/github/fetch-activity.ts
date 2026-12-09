@@ -63,7 +63,7 @@ const languagesSchema = z.object({
 });
 
 const searchSchema = z.object({ issueCount: z.number().int() });
-const collaborationsSchema = z.object({ pullRequests: searchSchema, issues: searchSchema });
+export const collaborationsSchema = z.object({ pullRequests: searchSchema, issues: searchSchema });
 
 export async function fetchOwner(username: string) {
   const { repositoryOwner } = await githubQuery(ownerSchema, OWNER_QUERY, { login: username });
@@ -72,7 +72,7 @@ export async function fetchOwner(username: string) {
   return repositoryOwner;
 }
 
-async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>) {
+export async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>) {
   const results: R[] = [];
   for (let start = 0; start < items.length; start += limit) {
     results.push(...(await Promise.all(items.slice(start, start + limit).map(run))));

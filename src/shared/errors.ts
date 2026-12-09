@@ -8,6 +8,8 @@ export const ERROR_MESSAGES = {
   render_busy: 'El estudio de video está lleno. Prueba en unos minutos.',
   render_failed: 'Se nos trabó el video. Inténtalo otra vez.',
   not_found: 'Ese video ya no está disponible. Genéralo de nuevo.',
+  session_expired: 'Conecta tu GitHub para ver tu año con los repos privados.',
+  not_installed: 'Falta elegir qué repos privados quieres compartir.',
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES;
@@ -22,6 +24,8 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   render_busy: 503,
   render_failed: 500,
   not_found: 404,
+  session_expired: 401,
+  not_installed: 409,
 };
 
 export class AppError extends Error {

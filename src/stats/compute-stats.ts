@@ -9,9 +9,16 @@ const MAX_LANGUAGES = 5;
 export const isPublicRepository = (repo: RawRepository): boolean =>
   !repo.isPrivate && repo.visibility === 'PUBLIC';
 
-export function computeStats(raw: RawActivity, period: WrappedPeriod): WrappedStats {
+export function computeStats(
+  raw: RawActivity,
+  period: WrappedPeriod,
+  /** Only for a signed-in user's own recap. */
+  { includePrivate = false } = {},
+): WrappedStats {
   const repositories = new Map(
-    raw.repositories.filter(isPublicRepository).map((repo) => [repo.id, repo]),
+    raw.repositories
+      .filter((repo) => includePrivate || isPublicRepository(repo))
+      .map((repo) => [repo.id, repo]),
   );
 
   // Monthly windows can repeat a day at the boundary: one entry per repository and date.
@@ -46,10 +53,18 @@ export function computeStats(raw: RawActivity, period: WrappedPeriod): WrappedSt
   );
   const topMonthCommits = Math.max(...monthlyCommits);
 
+  let privateRank = 0;
   const topRepos = [...byRepo]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([id, commits]) => ({ name: repositories.get(id)?.nameWithOwner ?? id, commits }));
+    .map(([id, commits]) => {
+      const repo = repositories.get(id);
+      const isPrivate = !!repo && !isPublicRepository(repo);
+      // The recap is made to be shared, so a private name never reaches it.
+      if (isPrivate) privateRank++;
+      const hidden = privateRank > 1 ? `Repo privado ${privateRank}` : 'Repo privado';
+      return { name: isPrivate ? hidden : (repo?.nameWithOwner ?? id), commits, isPrivate };
+    });
 
   const weekdayCommits = Array.from({ length: 7 }, () => 0);
   for (const { date, commits } of days) {
@@ -62,6 +77,7 @@ export function computeStats(raw: RawActivity, period: WrappedPeriod): WrappedSt
 
   const stats = {
     username: raw.login,
+    includesPrivate: includePrivate,
     name: raw.name,
     year: period.year,
     periodEnd: period.to.slice(0, 10),

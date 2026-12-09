@@ -27,7 +27,8 @@ export function Repos({ stats }: SceneProps) {
       </Rise>
       {stats.topRepos.map((repo, index) => {
         const place = PLACES[index] ?? PLACES[2];
-        const [owner = '', name = ''] = repo.name.split('/');
+        // Private repositories have a placeholder for a name, with no owner to show above it.
+        const [owner, name = ''] = repo.isPrivate ? ['', repo.name] : repo.name.split('/');
         return (
           <Rise
             key={repo.name}
@@ -44,7 +45,7 @@ export function Repos({ stats }: SceneProps) {
             </div>
             <div style={{ width: 706 }}>
               <div style={{ fontFamily: fonts.mono, fontSize: 30, color: place.text }}>
-                {owner}/
+                {owner ? `${owner}/` : 'en privado'}
               </div>
               <Headline
                 size={nameSize(name, place.name, 700)}

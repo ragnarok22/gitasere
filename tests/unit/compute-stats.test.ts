@@ -26,8 +26,8 @@ describe('computeStats', () => {
     expect(stats.busiestDay).toEqual({ date: '2026-03-01', commits: 7 });
     expect(stats.busiestMonth).toEqual({ month: 3, commits: 9 });
     expect(stats.topRepos).toEqual([
-      { name: 'asere/two', commits: 8 },
-      { name: 'asere/one', commits: 6 },
+      { name: 'asere/two', commits: 8, isPrivate: false },
+      { name: 'asere/one', commits: 6, isPrivate: false },
     ]);
     // 2026-03-01 is a Sunday, 2026-03-02 a Monday and 2026-07-10 a Friday.
     expect(stats.weekdayCommits).toEqual([2, 0, 0, 0, 5, 0, 7]);
@@ -164,5 +164,35 @@ describe('longestStreak', () => {
 
   it('returns null without dates', () => {
     expect(longestStreak([])).toBeNull();
+  });
+});
+
+describe('private repositories', () => {
+  const raw = {
+    login: 'asere',
+    name: null,
+    repositories: ['a', 'b'].map((id) => ({
+      id,
+      nameWithOwner: `asere/secret-${id}`,
+      isPrivate: true,
+      visibility: 'PRIVATE' as const,
+      languages: [],
+    })),
+    commitDays: [
+      { repositoryId: 'a', occurredAt: '2026-01-02', commitCount: 3 },
+      { repositoryId: 'b', occurredAt: '2026-01-02', commitCount: 1 },
+    ],
+    pullRequests: 0,
+    issues: 0,
+    isPartial: false,
+  };
+  const period = wrappedPeriod(new Date('2026-02-10T00:00:00Z'));
+
+  it('are only counted when asked, and never by name', () => {
+    expect(computeStats(raw, period).totalCommits).toBe(0);
+    const stats = computeStats(raw, period, { includePrivate: true });
+    expect(stats.totalCommits).toBe(4);
+    expect(stats.topRepos.map((repo) => repo.name)).toEqual(['Repo privado', 'Repo privado 2']);
+    expect(JSON.stringify(stats)).not.toContain('secret');
   });
 });

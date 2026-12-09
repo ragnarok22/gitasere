@@ -66,7 +66,9 @@ async function renderOnServer(
     await fetch('/api/renders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: stats.username }),
+      body: JSON.stringify(
+        stats.includesPrivate ? { private: true } : { username: stats.username },
+      ),
       signal,
     }),
   );

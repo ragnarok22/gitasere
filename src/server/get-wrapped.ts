@@ -1,11 +1,14 @@
 import 'server-only';
 import { AppError } from '../shared/errors';
 import { computeStats } from '../stats/compute-stats';
+import { mergeActivity } from '../stats/merge-activity';
 import type { WrappedStats } from '../stats/schema';
 import { usernameSchema } from '../stats/username';
 import { wrappedPeriod } from '../stats/year';
+import type { Session } from './auth/session';
 import { TtlCache } from './cache';
 import { fetchActivity, fetchOwner } from './github/fetch-activity';
+import { fetchPrivateActivity } from './github/fetch-private-activity';
 
 const HOUR = 3_600_000;
 const statsCache = new TtlCache<WrappedStats>(HOUR, 500);
@@ -22,6 +25,21 @@ export function getWrapped(username: string, now = new Date()): Promise<WrappedS
   return statsCache.get(`${username}:${period.year}`, async () =>
     computeStats(await fetchActivity(username, period), period),
   );
+}
+
+/** Kept apart from the public cache, and keyed by session so a new sign-in reads fresh data. */
+const privateCache = new TtlCache<WrappedStats>(HOUR / 12, 200);
+
+export function getPrivateWrapped(session: Session, now = new Date()): Promise<WrappedStats> {
+  const period = wrappedPeriod(now);
+  const key = `${session.userId}:${session.expiresAt}:${period.year}`;
+  return privateCache.get(key, async () => {
+    const [open, hidden] = await Promise.all([
+      fetchActivity(parseUsername(session.login), period),
+      fetchPrivateActivity(session, period),
+    ]);
+    return computeStats(mergeActivity(open, hidden), period, { includePrivate: true });
+  });
 }
 
 const AVATAR_HOST = 'avatars.githubusercontent.com';

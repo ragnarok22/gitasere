@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import { ConnectLink } from '../components/connect-link';
 import { DemoVideo } from '../components/demo-video';
 import { GitAsereLogo } from '../components/gitasere-logo';
 import { UsernameForm } from '../components/username-form';
 
 const title = 'Resumen anual de GitHub en video | GitAsere';
 const description =
-  'Crea tu GitHub Wrapped en español: un video con tus commits, rachas y repositorios del año. Descárgalo en MP4, sin registro y solo con datos públicos.';
+  'Crea tu GitHub Wrapped en español: un video con tus commits, rachas y repositorios del año. Descárgalo en MP4, sin registro con datos públicos o conectando tus repos privados.';
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -39,7 +40,8 @@ export default function Home() {
           </div>
           <div className="max-w-2xl border-4 border-ink bg-paper p-5 shadow-[10px_10px_0_var(--color-ink)] sm:p-7">
             <UsernameForm />
-            <p className="mt-4 text-xl leading-snug">Sin registro y solo con datos públicos.</p>
+            <p className="mt-4 text-xl leading-snug">Sin registro con datos públicos.</p>
+            <ConnectLink />
           </div>
         </div>
         {/* The width also follows the height of the window, so the whole phone stays in view. */}

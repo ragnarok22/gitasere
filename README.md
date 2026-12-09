@@ -3,8 +3,8 @@
 **Tu año en GitHub, pero cubaneao.** (Your year on GitHub, Cuban style.)
 
 Type a GitHub username, preview the yearly recap and download it as a vertical MP4 ready to share.
-No sign-up, no login, no account connection, public data only. The app and the video are in Cuban
-Spanish; the codebase is in English.
+No sign-up needed for public data; signing in with GitHub is optional and adds your private
+repositories. The app and the video are in Cuban Spanish; the codebase is in English.
 
 ## Features
 
@@ -35,8 +35,38 @@ pnpm dev
 Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
 with **Repository access: Public repositories** and no extra permissions. It never leaves the server.
 
-Do not use a token that can read private repositories. GitAsere filters private and internal
-repositories anyway, but the token should not be able to see them.
+Do not use a token that can read private repositories. This shared token serves the public recaps;
+GitAsere filters private and internal repositories anyway, but the token should not be able to see
+them.
+
+### Private repositories (optional)
+
+Visitors can sign in at `/mi-ano` and add their private repositories to their own recap. Without the
+variables below the option stays hidden.
+
+1. [Register a GitHub App](https://github.com/settings/apps/new):
+   - **Callback URL:** `<SITE_URL>/api/auth/github/callback` (add a second one for
+     `http://localhost:3000` if you also develop with this app).
+   - **Setup URL:** `<SITE_URL>/api/auth/github`, with **Redirect on update** checked, so the recap is
+     read again after changing the shared repositories.
+   - **Webhook:** unchecked.
+   - **Repository permissions:** Contents, Metadata, Pull requests and Issues, all **read-only**.
+   - **Where can this app be installed:** any account.
+2. Set `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` (generate one in the app settings),
+   `GITHUB_APP_SLUG` (the last part of `github.com/apps/<slug>`), `SESSION_SECRET`
+   (`openssl rand -base64 32`) and `SITE_URL`.
+
+What happens with private data:
+
+- The user token lives only in an encrypted, `HttpOnly` cookie for 8 hours. There is no database.
+- Private repository names are never requested, so they cannot appear on screen, in the video or on
+  the card. They show up as "Repo privado".
+- Private results are cached in memory for 5 minutes, per session, apart from the public cache. A
+  server-rendered video can only be downloaded by its owner.
+- "Contents: read" would allow reading code; GitAsere only asks for commit dates, languages and
+  counts.
+- Organization repositories appear only if the app is installed on the organization, which may need
+  an admin's approval.
 
 ## Deployment
 
@@ -61,6 +91,9 @@ There is no database.
 | Variable             | Purpose                                                                        | Default |
 | -------------------- | ------------------------------------------------------------------------------ | ------- |
 | `GITHUB_TOKEN`       | GitHub API access (required)                                                   |         |
+| `SITE_URL`           | Canonical origin; required to enable sign-in                                   |         |
+| `GITHUB_APP_*`       | GitHub App for private repositories (see above)                                |         |
+| `SESSION_SECRET`     | Encrypts the session cookie, 32 characters or more                             |         |
 | `TRUST_PROXY`        | `true` if a proxy you control writes `X-Forwarded-For`, so limits apply per IP | `false` |
 | `RENDER_CONCURRENCY` | Concurrent server renders                                                      | `1`     |
 | `RENDER_QUEUE_LIMIT` | Running plus queued jobs before new ones are rejected                          | `4`     |
@@ -76,18 +109,21 @@ An uncached user costs 10 to 55 points of GitHub's 5,000 per hour, so one token 
 ## How the numbers are computed
 
 - **Year:** the current one, from January 1st to today. During January the previous year is shown.
-- **Public repositories only.** GitHub's contribution calendar is not used because it can include
+- **Public repositories only, unless you sign in.** GitHub's contribution calendar is not used because it can include
   anonymised private contributions. The calendar is rebuilt from the commits of each public
   repository.
 - **Commits:** the ones GitHub counts as contributions (default branch or `gh-pages`, with an email
   linked to the account; commits in forks do not count).
+- **Private repositories (signed in):** commits you authored on the default branch of each shared
+  repository (`gh-pages` is not counted), forks excluded. Private pull requests and issues are added
+  to the public ones.
 - **Streak, month and day:** commits only.
 - **Fridays and favourite weekday:** based on the date GitHub records for each commit.
 - **Persona:** each trait (Fridays, weekends, pull requests, languages, constancy, streak, single-day
   bursts) is scored against a threshold and the strongest one wins. See `src/stats/persona.ts`.
 - **Languages (estimated):** GitHub does not say which language each commit touched. Each repository
   splits your commits across its languages by bytes of code.
-- **Pull requests and issues:** opened by you in public repositories during the year.
+- **Pull requests and issues:** opened by you during the year, in public repositories plus the private ones you share.
 - **Limit:** GitHub returns at most 100 repositories per query. Queries run month by month and any
   window that hits the cap is split in half. Only a single day with more than 100 repositories can
   be truncated, and then the site says so.

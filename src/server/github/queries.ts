@@ -66,3 +66,88 @@ export const COLLABORATIONS_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+export const VIEWER_QUERY = /* GraphQL */ `
+  query Viewer {
+    viewer {
+      id
+      login
+    }
+  }
+`;
+
+const HISTORY_FIELDS = /* GraphQL */ `
+  pageInfo {
+    hasNextPage
+    endCursor
+  }
+  nodes {
+    authoredDate
+  }
+`;
+
+/** Private repositories are never asked for their name, so it cannot leak. */
+export const PRIVATE_REPOSITORIES_QUERY = /* GraphQL */ `
+  query PrivateRepositories(
+    $ids: [ID!]!
+    $author: ID!
+    $since: GitTimestamp!
+    $until: GitTimestamp!
+  ) {
+    nodes(ids: $ids) {
+      ... on Repository {
+        id
+        isPrivate
+        visibility
+        languages(first: 8, orderBy: { field: SIZE, direction: DESC }) {
+          edges {
+            size
+            node {
+              name
+              color
+            }
+          }
+        }
+        defaultBranchRef {
+          target {
+            ... on Commit {
+              history(first: 100, author: { id: $author }, since: $since, until: $until) {
+                ${HISTORY_FIELDS}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const PRIVATE_HISTORY_QUERY = /* GraphQL */ `
+  query PrivateHistory(
+    $id: ID!
+    $author: ID!
+    $since: GitTimestamp!
+    $until: GitTimestamp!
+    $cursor: String!
+  ) {
+    node(id: $id) {
+      ... on Repository {
+        defaultBranchRef {
+          target {
+            ... on Commit {
+              history(
+                first: 100
+                after: $cursor
+                author: { id: $author }
+                since: $since
+                until: $until
+              ) {
+                ${HISTORY_FIELDS}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;

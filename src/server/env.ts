@@ -13,6 +13,27 @@ export function githubEnv(): z.infer<typeof envSchema> {
   return parsed.data;
 }
 
+const appSchema = z.object({
+  GITHUB_APP_CLIENT_ID: z.string().trim().min(1),
+  GITHUB_APP_CLIENT_SECRET: z.string().trim().min(1),
+  GITHUB_APP_SLUG: z.string().regex(/^[a-z0-9-]+$/i),
+  SESSION_SECRET: z.string().min(32),
+  SITE_URL: z.url({ protocol: /^https?$/ }),
+  GITHUB_OAUTH_URL: z.url().default('https://github.com/login/oauth'),
+  GITHUB_REST_URL: z.url().default('https://api.github.com'),
+});
+
+/** Signing in is optional: without a configured GitHub App the site only reads public data. */
+export function githubApp(): z.infer<typeof appSchema> | null {
+  return appSchema.safeParse(process.env).data ?? null;
+}
+
+export function requireGithubApp(): z.infer<typeof appSchema> {
+  const app = githubApp();
+  if (!app) throw new AppError('misconfigured');
+  return app;
+}
+
 export function positiveInt(value: string | undefined, fallback: number): number {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;

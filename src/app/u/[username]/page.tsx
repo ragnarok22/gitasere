@@ -40,7 +40,7 @@ export default async function UserPage({ params }: Props) {
         <GitAsereLogo />
       </Link>
       {parsed.success ? (
-        <Wrapped key={parsed.data} username={parsed.data} />
+        <Wrapped key={parsed.data} url={`/api/stats/${parsed.data}`} username={parsed.data} />
       ) : (
         <p role="alert" className="mt-8 text-3xl font-bold">
           {ERROR_MESSAGES.invalid_username}

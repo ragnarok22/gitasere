@@ -4,13 +4,14 @@ const count = z.number().int().nonnegative();
 
 export const wrappedStatsSchema = z.object({
   username: z.string(),
+  includesPrivate: z.boolean(),
   name: z.string().nullable(),
   year: z.number().int(),
   periodEnd: z.string(),
   isYearComplete: z.boolean(),
   totalCommits: count,
   reposCount: count,
-  topRepos: z.array(z.object({ name: z.string(), commits: count })).max(3),
+  topRepos: z.array(z.object({ name: z.string(), commits: count, isPrivate: z.boolean() })).max(3),
   busiestDay: z.object({ date: z.string(), commits: count }).nullable(),
   busiestMonth: z.object({ month: z.number().int().min(1).max(12), commits: count }).nullable(),
   monthlyCommits: z.array(count).length(12),

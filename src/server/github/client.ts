@@ -14,6 +14,8 @@ export async function githubQuery<T>(
   schema: z.ZodType<T>,
   query: string,
   variables: Record<string, unknown>,
+  /** A signed-in user's token. Without it the shared, public-only token is used. */
+  userToken?: string,
 ): Promise<T> {
   const { GITHUB_TOKEN, GITHUB_API_URL } = githubEnv();
 
@@ -21,7 +23,7 @@ export async function githubQuery<T>(
     fetch(GITHUB_API_URL, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${GITHUB_TOKEN}`,
+        Authorization: `Bearer ${userToken ?? GITHUB_TOKEN}`,
         'Content-Type': 'application/json',
         'User-Agent': 'gitasere',
       },
@@ -35,7 +37,9 @@ export async function githubQuery<T>(
   if (!response || response.status >= 502) response = await request();
   if (!response) throw new AppError('upstream', 'no response');
 
-  if (response.status === 401) throw new AppError('misconfigured', 'token rejected');
+  if (response.status === 401) {
+    throw new AppError(userToken ? 'session_expired' : 'misconfigured', 'token rejected');
+  }
   if (response.status === 403 || response.status === 429) throw new AppError('rate_limited');
   if (!response.ok) throw new AppError('upstream', `HTTP ${response.status}`);
 

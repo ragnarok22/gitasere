@@ -56,6 +56,21 @@ function answer(query: string, variables: Record<string, string> & { ids?: strin
       },
     };
   }
+  if (name === 'Viewer') return { viewer: { id: 'U_quiet', login: 'quiet' } };
+  if (name === 'PrivateRepositories') {
+    const days = ['02', '03', '03'].map((day) => ({ authoredDate: `${year}-01-${day}T08:00:00Z` }));
+    return {
+      nodes: (variables.ids ?? []).map((id) => ({
+        id,
+        isPrivate: true,
+        visibility: 'PRIVATE',
+        languages: { edges: [{ size: 100, node: { name: 'Go', color: '#00add8' } }] },
+        defaultBranchRef: {
+          target: { history: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: days } },
+        },
+      })),
+    };
+  }
   if (name === 'Languages') {
     return {
       nodes: (variables.ids ?? []).map((id) => ({
@@ -78,6 +93,30 @@ function owner(type: string, login: string) {
 }
 
 createServer((request, response) => {
+  const url = new URL(request.url ?? '/', ORIGIN);
+  // The sign-in page of GitHub, approving right away.
+  if (url.pathname === '/login/oauth/authorize') {
+    const back = new URL(url.searchParams.get('redirect_uri') ?? '');
+    back.searchParams.set('code', 'good');
+    back.searchParams.set('state', url.searchParams.get('state') ?? '');
+    response.writeHead(302, { Location: back.href }).end();
+    return;
+  }
+  const rest = url.pathname.startsWith('/rest/')
+    ? url.pathname.endsWith('/repositories')
+      ? {
+          repositories: [
+            { node_id: 'R_hidden', private: true, fork: false, pushed_at: `${year}-01-03` },
+          ],
+        }
+      : { installations: [{ id: 1 }] }
+    : url.pathname === '/login/oauth/access_token'
+      ? { access_token: 'token-de-usuario', expires_in: 28800 }
+      : null;
+  if (rest) {
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(rest));
+    return;
+  }
   if (request.method === 'GET') {
     const isAvatar = request.url === '/avatar.png';
     response.writeHead(200, { 'Content-Type': isAvatar ? 'image/png' : 'text/plain' });

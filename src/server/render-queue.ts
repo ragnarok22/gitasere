@@ -12,6 +12,8 @@ export type RenderJob = {
   progress: number;
   fileName: string;
   filePath: string;
+  /** Set for private recaps: only this user may follow or download the job. */
+  ownerId?: string;
 };
 
 type Task = (outputPath: string, onProgress: (progress: number) => void) => Promise<void>;
@@ -28,7 +30,7 @@ export class RenderQueue {
     private readonly options: { concurrency: number; maxPending: number; ttlMs: number },
   ) {}
 
-  async add(fileName: string, task: Task): Promise<RenderJob> {
+  async add(fileName: string, task: Task, ownerId?: string): Promise<RenderJob> {
     // Reserve the slot before any await so no extra jobs slip in.
     if (this.pending() >= this.options.maxPending) throw new AppError('render_busy');
     this.reserved++;
@@ -41,6 +43,7 @@ export class RenderQueue {
         progress: 0,
         fileName,
         filePath: path.join(directory, 'video.mp4'),
+        ownerId,
       };
       const entry: Entry = { job, directory, task };
       this.entries.set(id, entry);

@@ -21,7 +21,7 @@ const byTier = {
   },
 } as const;
 
-function collaborations({ pullRequests, issues }: WrappedStats) {
+function collaborations({ pullRequests, issues, includesPrivate }: WrappedStats) {
   const blocks = [
     { kind: 'pullRequests', value: pullRequests ?? 0, one: 'pull request', many: 'pull requests' },
     { kind: 'issues', value: issues ?? 0, one: 'issue', many: 'issues' },
@@ -31,7 +31,13 @@ function collaborations({ pullRequests, issues }: WrappedStats) {
     .map(({ kind, value, one, many }) => ({
       kind,
       value,
-      label: value === 1 ? `${one} público` : `${many} públicos`,
+      label: includesPrivate
+        ? value === 1
+          ? one
+          : many
+        : value === 1
+          ? `${one} público`
+          : `${many} públicos`,
     }));
 }
 
@@ -49,11 +55,12 @@ export function personaCopy(stats: WrappedStats): { title: string; reason: strin
   const percent = (value: number) => Math.round((value / totalCommits) * 100);
   const weekend = (weekdayCommits[5] ?? 0) + (weekdayCommits[6] ?? 0);
   const commits = plural(totalCommits, 'commit', 'commits');
+  const where = stats.includesPrivate ? '' : ' en repos públicos';
   switch (stats.persona) {
     case 'resting':
       return {
         title: 'Cogiendo impulso',
-        reason: 'Sin actividad pública: energía guardada para el año que viene',
+        reason: `Sin actividad${stats.includesPrivate ? '' : ' pública'}: energía guardada para el año que viene`,
       };
     case 'relaxed':
       return { title: 'Suave con sazón', reason: `${commits}, sin estrés y sin apuro` };
@@ -66,11 +73,11 @@ export function personaCopy(stats: WrappedStats): { title: string; reason: strin
       return pullRequests
         ? {
             title: pullRequests >= PR_MACHINE_MIN ? 'Máquina de PRs' : 'Mano amiga',
-            reason: `${plural(pullRequests, 'pull request', 'pull requests')} en repos públicos`,
+            reason: `${plural(pullRequests, 'pull request', 'pull requests')}${where}`,
           }
         : {
             title: 'Voz que avisa',
-            reason: `${plural(issues ?? 0, 'issue', 'issues')} en repos públicos`,
+            reason: `${plural(issues ?? 0, 'issue', 'issues')}${where}`,
           };
     case 'friday':
       return {

@@ -20,7 +20,7 @@ const CELL_COLORS = ['bg-tomato', 'bg-mango', 'bg-teal', 'bg-pink'];
  * Waiting screen. GitHub gives no progress for these queries, so nothing here pretends to measure
  * it: the squares and the jokes only show that something is happening.
  */
-export function LoadingPoster({ username }: { username: string }) {
+export function LoadingPoster({ username }: { username?: string }) {
   const [message, setMessage] = useState(0);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function LoadingPoster({ username }: { username: string }) {
           className="max-w-full -rotate-2 break-words border-4 border-ink bg-paper px-6 py-4 font-slab text-3xl leading-tight sm:text-5xl"
         >
           Aguanta ahí,
-          <span className="block text-tomato">@{username}</span>
+          <span className="block text-tomato">{username ? `@${username}` : 'asere'}</span>
         </p>
 
         <div

@@ -2,8 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ERROR_MESSAGES } from '../shared/errors';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { ERROR_MESSAGES, type ErrorCode } from '../shared/errors';
 import { type WrappedStats, wrappedStatsSchema } from '../stats/schema';
 import { CardDownload } from './card-download';
 import { DownloadPanel } from './download-panel';
@@ -18,19 +18,28 @@ const VideoPreview = dynamic(() => import('./video-preview'), {
 
 type State =
   | { status: 'loading' }
-  | { status: 'error'; message: string }
+  | { status: 'error'; message: string; code?: ErrorCode }
   | { status: 'ready'; stats: WrappedStats };
 
-async function loadStats(username: string, signal: AbortSignal): Promise<State> {
-  const response = await fetch(`/api/stats/${username}`, { signal });
+async function loadStats(url: string, signal: AbortSignal): Promise<State> {
+  const response = await fetch(url, { signal });
   const body = await response.json();
   if (!response.ok) {
-    return { status: 'error', message: body.error?.message ?? ERROR_MESSAGES.upstream };
+    const { code, message = ERROR_MESSAGES.upstream } = body.error ?? {};
+    return { status: 'error', code, message };
   }
   return { status: 'ready', stats: wrappedStatsSchema.parse(body) };
 }
 
-export function Wrapped({ username }: { username: string }) {
+type Props = {
+  url: string;
+  /** Shown while loading, when it is already known. */
+  username?: string;
+  /** Replaces the retry buttons for errors the page can solve some other way. */
+  errorActions?: (code?: ErrorCode) => ReactNode;
+};
+
+export function Wrapped({ url, username, errorActions }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' });
   const controller = useRef<AbortController | null>(null);
 
@@ -39,11 +48,11 @@ export function Wrapped({ username }: { username: string }) {
     const current = new AbortController();
     controller.current = current;
     setState({ status: 'loading' });
-    const next = await loadStats(username, current.signal).catch(
+    const next = await loadStats(url, current.signal).catch(
       (): State => ({ status: 'error', message: ERROR_MESSAGES.upstream }),
     );
     if (!current.signal.aborted) setState(next);
-  }, [username]);
+  }, [url]);
 
   useEffect(() => {
     load();
@@ -57,10 +66,14 @@ export function Wrapped({ username }: { username: string }) {
       <div role="alert" className="mt-16">
         <p className="max-w-2xl font-slab text-4xl leading-tight">{state.message}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button onClick={load}>Intentar otra vez</Button>
-          <Button asChild variant="outline">
-            <Link href="/">Probar con otro username</Link>
-          </Button>
+          {errorActions?.(state.code) ?? (
+            <>
+              <Button onClick={load}>Intentar otra vez</Button>
+              <Button asChild variant="outline">
+                <Link href="/">Probar con otro username</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     );

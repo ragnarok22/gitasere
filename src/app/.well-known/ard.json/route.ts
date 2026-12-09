@@ -15,7 +15,7 @@ export function GET() {
           representativeQueries: [
             '¿Cómo puedo crear un resumen anual de GitHub en español?',
             '¿Cómo descargo un video de mis commits de GitHub?',
-            '¿Qué datos públicos usa GitAsere para generar el resumen?',
+            '¿Qué datos usa GitAsere para generar el resumen, también de repos privados?',
           ],
           data: {
             '@context': 'https://schema.org',

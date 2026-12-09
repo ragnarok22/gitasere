@@ -6,6 +6,7 @@ import type { SceneProps } from './types';
 
 export function Commits({ stats }: SceneProps) {
   const copy = videoCopy(stats);
+  const scope = stats.includesPrivate ? '' : ' públicos';
   const total = formatNumber(stats.totalCommits);
   return (
     <Poster
@@ -26,14 +27,16 @@ export function Commits({ stats }: SceneProps) {
           shadow={colors.ink}
         />
         <Label size={110} style={{ fontWeight: 900 }}>
-          {stats.totalCommits === 1 ? 'commit público' : 'commits públicos'}
+          {stats.totalCommits === 1
+            ? `commit${stats.includesPrivate ? '' : ' público'}`
+            : `commits${scope}`}
         </Label>
       </Rise>
       <Rise delay={30} style={{ backgroundColor: colors.teal, padding: '28px 36px' }}>
         <Label color={colors.paper}>
           {stats.reposCount > 0
             ? `En ${plural(stats.reposCount, 'repositorio', 'repositorios')} y ${plural(stats.activeDays, 'día', 'días')} con candela`
-            : 'Este año no hubo commits públicos. Tranquilo, el repo no se mueve de ahí.'}
+            : `Este año no hubo commits${scope}. Tranquilo, el repo no se mueve de ahí.`}
         </Label>
       </Rise>
       {copy.collaborations.length > 0 && (

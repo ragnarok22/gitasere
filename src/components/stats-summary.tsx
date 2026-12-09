@@ -38,7 +38,8 @@ export function StatsSummary({ stats }: { stats: WrappedStats }) {
         <dl className="flex flex-wrap gap-1">
           <div data-stat="commits" className="flex basis-full flex-col-reverse bg-tomato px-4 py-4">
             <dt className="text-2xl font-black text-ink">
-              {totalCommits === 1 ? 'commit público' : 'commits públicos'}
+              {totalCommits === 1 ? 'commit' : 'commits'}
+              {!stats.includesPrivate && (totalCommits === 1 ? ' público' : ' públicos')}
             </dt>
             <dd className="font-slab text-7xl leading-none text-paper sm:text-8xl">
               {formatNumber(totalCommits)}
@@ -99,7 +100,8 @@ export function StatsSummary({ stats }: { stats: WrappedStats }) {
             <ol className="flex flex-col gap-2">
               {stats.topRepos.map((repo, index) => {
                 const [owner = '', name = ''] = repo.name.split('/');
-                const isOwn = owner.toLowerCase() === stats.username.toLowerCase();
+                const isOwn =
+                  !repo.isPrivate && owner.toLowerCase() === stats.username.toLowerCase();
                 return (
                   <li key={repo.name} className="flex items-baseline gap-3 text-xl">
                     <span className="font-slab text-tomato">{index + 1}</span>
@@ -140,7 +142,7 @@ export function StatsSummary({ stats }: { stats: WrappedStats }) {
 
       {stats.isPartial && (
         <p className="mt-3 bg-mango px-4 py-2 text-lg">
-          Hubo días con más de 100 repos activos: las cifras pueden quedarse cortas.
+          Hubo más actividad de la que GitHub deja contar: las cifras pueden quedarse cortas.
         </p>
       )}
     </section>

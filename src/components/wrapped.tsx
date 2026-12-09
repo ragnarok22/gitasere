@@ -81,8 +81,9 @@ export function Wrapped({ username }: { username: string }) {
       </div>
       <div className="flex flex-col gap-10">
         <div>
-          <h1 className="break-words font-slab text-4xl leading-tight sm:text-5xl">
-            @{stats.username}, este fue tu {stats.year}
+          <h1 className="font-slab text-5xl leading-tight">
+            Tu {stats.year}
+            <span className="block break-words text-2xl text-tomato">@{stats.username}</span>
           </h1>
           <div className="mt-6">
             <DownloadPanel stats={stats} />

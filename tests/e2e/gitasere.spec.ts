@@ -12,7 +12,7 @@ async function createAndVerify(page: Page, username: string) {
   const downloading = page.waitForEvent('download', { timeout: 4 * 60_000 });
   await page.getByRole('button', { name: 'Crear mi video' }).click();
   const download = await downloading;
-  const year = /este fue tu (\d{4})/.exec(
+  const year = /Tu (\d{4})/.exec(
     (await page.getByRole('heading', { level: 1 }).textContent()) ?? '',
   )?.[1];
   expect(download.suggestedFilename()).toBe(`gitasere-${username}-${year}.mp4`);
@@ -25,14 +25,14 @@ test('shows the numbers without counting private repositories', async ({ page })
   await search(page, 'quiet');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('@quiet');
   const stats = page.getByRole('region', { name: 'Las cifras' });
-  await expect(stats.locator('div', { hasText: 'Commits públicos' }).locator('dd')).toHaveText('3');
+  await expect(stats.locator('[data-stat="commits"] dd')).toHaveText('3');
   await expect(stats).not.toContainText('secret');
 });
 
 test('handles a user with no activity', async ({ page }) => {
   await search(page, 'idle');
   const stats = page.getByRole('region', { name: 'Las cifras' });
-  await expect(stats.locator('div', { hasText: 'Commits públicos' }).locator('dd')).toHaveText('0');
+  await expect(stats.locator('[data-stat="commits"] dd')).toHaveText('0');
   await expect(page.getByRole('button', { name: 'Crear mi video' })).toBeVisible();
 });
 

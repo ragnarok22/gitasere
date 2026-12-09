@@ -74,7 +74,7 @@ export function DownloadPanel({ stats }: { stats: WrappedStats }) {
           {state.message}
         </p>
       ) : (
-        <p className="text-xl">MP4 vertical de 1080 × 1920, con música.</p>
+        <p className="text-xl">Vertical, en MP4 y con música.</p>
       )}
     </div>
   );

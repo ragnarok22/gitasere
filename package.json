@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Your year on GitHub, Cuban style.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "pnpm audio:generate && next dev",
     "build": "pnpm video:bundle && next build",
     "start": "next start",
     "lint": "biome check .",
@@ -12,9 +12,10 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "video:bundle": "tsx scripts/bundle-video.ts",
+    "video:bundle": "pnpm audio:generate && tsx scripts/bundle-video.ts",
     "video:verify": "tsx scripts/verify-video.ts",
-    "assets:generate": "tsx scripts/generate-assets.ts"
+    "assets:generate": "tsx scripts/generate-assets.ts",
+    "audio:generate": "tsx scripts/generate-audio.ts"
   },
   "keywords": [
     "github",
@@ -57,6 +58,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.65.2",
+    "@remotion/cli": "4.0.549",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^24.19.4",
     "@types/react": "19.3.3",

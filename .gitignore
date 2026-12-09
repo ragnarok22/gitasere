@@ -13,3 +13,4 @@ playwright-report/
 next-env.d.ts
 tmp/
 .DS_Store
+/public/audio/

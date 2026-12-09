@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { formatDay, formatNumber, MONTHS, monthName } from '../shared/format';
+import { formatNumber, MONTHS, monthName } from '../shared/format';
 import type { WrappedStats } from '../stats/schema';
 import { personaCopy } from '../video/copy';
 
@@ -138,22 +138,6 @@ export function StatsSummary({ stats }: { stats: WrappedStats }) {
         )}
       </div>
 
-      <details className="mt-4 text-lg leading-snug">
-        <summary className="cursor-pointer text-xl font-bold">Cómo se calcula</summary>
-        <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
-          <li>
-            Datos de la API de GitHub desde el 1 de enero de {stats.year} hasta el{' '}
-            {formatDay(stats.periodEnd)}.
-          </li>
-          <li>Solo repositorios públicos. Lo privado no se pide ni se cuenta.</li>
-          <li>
-            Los commits son los que GitHub cuenta como contribución (rama principal, sin forks).
-          </li>
-          <li>La racha se mide solo con commits.</li>
-          <li>El personaje sale del hábito que más destaca. Es para reírse, no una evaluación.</li>
-          <li>Los lenguajes son una estimación según el código de cada repo y tus commits.</li>
-        </ul>
-      </details>
       {stats.isPartial && (
         <p className="mt-3 bg-mango px-4 py-2 text-lg">
           Hubo días con más de 100 repos activos: las cifras pueden quedarse cortas.

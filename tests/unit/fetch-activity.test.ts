@@ -64,7 +64,7 @@ describe('fetchActivity', () => {
     expect(raw).toMatchObject({ login: 'Asere', pullRequests: 4, issues: 1, isPartial: false });
   });
 
-  it('marks the result as partial when the 100 repository cap is hit', async () => {
+  it('marks the result as partial when a single day exceeds the cap', async () => {
     mockGitHub({
       ...base,
       Commits: {
@@ -78,6 +78,37 @@ describe('fetchActivity', () => {
       },
     });
     expect((await fetchActivity('asere', period)).isPartial).toBe(true);
+  });
+
+  it('splits a window that hits the cap so no repository is lost', async () => {
+    // One repository per day of January: any window longer than 100 repos is truncated.
+    const all = Array.from({ length: 150 }, (_, i) => ({
+      ...repo(`r${i}`, false),
+      day: 1 + Math.floor(i / 5),
+    }));
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const { query, variables } = JSON.parse(init.body as string);
+      if (query.includes('query Owner')) return Response.json({ data: base.Owner });
+      if (query.includes('query Languages')) return Response.json({ data: { nodes: [] } });
+      if (query.includes('query Collaborations')) {
+        return Response.json({ data: base.Collaborations });
+      }
+      const from = new Date(variables.from);
+      const to = new Date(variables.to);
+      const groups = all
+        .filter(({ day }) => {
+          const date = Date.UTC(2026, 0, day, 8);
+          return date >= from.getTime() && date <= to.getTime();
+        })
+        .slice(0, 100)
+        .map(({ day: _day, ...group }) => group);
+      return Response.json({
+        data: { user: { contributionsCollection: { commitContributionsByRepository: groups } } },
+      });
+    });
+    const raw = await fetchActivity('asere', period);
+    expect(raw.repositories).toHaveLength(150);
+    expect(raw.isPartial).toBe(false);
   });
 
   it('carries on without PRs and issues when the search fails', async () => {

@@ -10,6 +10,7 @@ const CONCURRENCY = 3;
 const LANGUAGE_BATCH = 50;
 /** Most repositories GitHub returns per window. */
 const MAX_REPOSITORIES = 100;
+const DAY_MS = 86_400_000;
 
 const ownerSchema = z.object({
   repositoryOwner: z
@@ -79,22 +80,48 @@ async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promi
   return results;
 }
 
+type CommitGroup = z.infer<
+  typeof commitsSchema
+>['user']['contributionsCollection']['commitContributionsByRepository'][number];
+
+/**
+ * GitHub returns at most 100 repositories and offers no cursor for the rest, so a window that hits
+ * the cap is split in two at midnight until it fits or only a single day is left.
+ */
+async function fetchCommitGroups(
+  login: string,
+  from: string,
+  to: string,
+): Promise<{ groups: CommitGroup[]; truncated: boolean }> {
+  const { user } = await githubQuery(commitsSchema, COMMITS_QUERY, { login, from, to });
+  const groups = user.contributionsCollection.commitContributionsByRepository;
+  if (groups.length < MAX_REPOSITORIES) return { groups, truncated: false };
+
+  const start = Date.parse(from);
+  const middle = Math.floor((start + Date.parse(to)) / 2 / DAY_MS) * DAY_MS;
+  if (middle <= start) return { groups, truncated: true };
+
+  const first = await fetchCommitGroups(login, from, new Date(middle - 1000).toISOString());
+  const second = await fetchCommitGroups(login, new Date(middle).toISOString(), to);
+  return {
+    groups: [...first.groups, ...second.groups],
+    truncated: first.truncated || second.truncated,
+  };
+}
+
 export async function fetchActivity(username: string, period: WrappedPeriod): Promise<RawActivity> {
   const owner = await fetchOwner(username);
   const login = owner.login;
 
   const months = await mapLimit(monthWindows(period), CONCURRENCY, ({ from, to }) =>
-    githubQuery(commitsSchema, COMMITS_QUERY, { login, from, to }),
+    fetchCommitGroups(login, from, to),
   );
 
   const repositories = new Map<string, RawRepository>();
   const commitDays: RawCommitDay[] = [];
   let isPartial = false;
-  for (const { user } of months) {
-    const collection = user.contributionsCollection;
-    const groups = collection.commitContributionsByRepository;
-    // Only when the cap is hit: GitHub's total may include repositories the token cannot see.
-    if (groups.length >= MAX_REPOSITORIES) isPartial = true;
+  for (const { groups, truncated } of months) {
+    if (truncated) isPartial = true;
     for (const { repository, contributions } of groups) {
       // Private and internal repositories are dropped here, before asking anything else about them.
       if (repository.isPrivate || repository.visibility !== 'PUBLIC') continue;

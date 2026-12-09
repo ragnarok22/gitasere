@@ -79,8 +79,9 @@ Server-side rendering needs roughly 2–3 GB of RAM.
 - **Languages (estimated):** GitHub does not say which language each commit touched. Each repository
   splits your commits across its languages by bytes of code.
 - **Pull requests and issues:** opened by you in public repositories during the year.
-- **Limit:** GitHub returns at most 100 repositories per query. Queries run month by month; if a
-  month hits the cap, the site warns that the numbers may fall short.
+- **Limit:** GitHub returns at most 100 repositories per query. Queries run month by month and any
+  window that hits the cap is split in half. Only a single day with more than 100 repositories can
+  be truncated, and then the site says so.
 
 ## Browsers
 

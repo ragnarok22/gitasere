@@ -5,7 +5,8 @@ import type { SceneProps } from './types';
 
 export function Greeting({ stats, avatarUrl }: SceneProps) {
   const pop = useEnter(8);
-  const handle = `@${stats.username}`;
+  // The question mark takes part in the sizing, or it wraps onto a line of its own.
+  const handle = `@${stats.username}?`;
   return (
     <Poster
       background={colors.tomato}
@@ -37,7 +38,7 @@ export function Greeting({ stats, avatarUrl }: SceneProps) {
           shadow={colors.ink}
           style={{ overflowWrap: 'anywhere' }}
         >
-          {handle}?
+          {handle}
         </Headline>
       </Rise>
       <Rise delay={32} style={{ backgroundColor: colors.ink, padding: '28px 36px' }}>

@@ -58,8 +58,8 @@ export function StatsSummary({ stats }: { stats: WrappedStats }) {
       </details>
       {stats.isPartial && (
         <p className="mt-3 bg-mango px-4 py-2 text-lg">
-          Tienes actividad en más de 100 repos en algún mes y GitHub no los devuelve todos: las
-          cifras pueden quedarse cortas.
+          Hubo días con actividad en más de 100 repos y GitHub no los devuelve todos: las cifras
+          pueden quedarse cortas.
         </p>
       )}
     </section>

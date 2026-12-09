@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const logoPath = '/gitasere-favicon.svg';
+const logoPath = '/gitasere-logo.svg';
 
 test.use({ javaScriptEnabled: false, userAgent: 'Twitterbot/1.0' });
 
@@ -42,12 +42,24 @@ test('publishes the homepage in HTML and the sitemap', async ({ page }) => {
     'content',
     image.href,
   );
-  const icon = page.locator('head link[rel="icon"]');
-  await expect(icon).toHaveAttribute('href', logoPath);
+  const svgIcon = page.locator('head link[rel="icon"][type="image/svg+xml"]');
+  await expect(svgIcon).toHaveAttribute('href', logoPath);
+  const favicon = page.locator('head link[rel="icon"][type="image/x-icon"]');
+  await expect(favicon).toHaveAttribute('href', '/favicon.ico');
+  const appleIcon = page.locator('head link[rel="apple-touch-icon"]');
+  await expect(appleIcon).toHaveAttribute('href', '/apple-touch-icon.png');
+  await expect(appleIcon).toHaveAttribute('sizes', '180x180');
   await expect(page.locator(`img[src="${logoPath}"]`)).toBeVisible();
-  const logo = await page.request.get(logoPath);
-  expect(logo.ok()).toBe(true);
-  expect(logo.headers()['content-type']).toContain('image/svg+xml');
+  const [logoResponse, faviconResponse, appleResponse] = await Promise.all([
+    page.request.get(logoPath),
+    page.request.get('/favicon.ico'),
+    page.request.get('/apple-touch-icon.png'),
+  ]);
+  await expect(logoResponse).toBeOK();
+  expect(logoResponse.headers()['content-type']).toContain('image/svg+xml');
+  await expect(faviconResponse).toBeOK();
+  await expect(appleResponse).toBeOK();
+  expect(appleResponse.headers()['content-type']).toContain('image/png');
 });
 
 test('keeps shared summaries out of search results', async ({ page }) => {

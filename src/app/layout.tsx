@@ -23,7 +23,13 @@ const plex = localFont({
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: { default: 'GitAsere', template: '%s | GitAsere' },
-  icons: { icon: { url: '/gitasere-favicon.svg', type: 'image/svg+xml', sizes: 'any' } },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+      { url: '/gitasere-logo.svg', type: 'image/svg+xml', sizes: 'any' },
+    ],
+    apple: { url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' },
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#dd3f26' };

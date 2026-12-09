@@ -32,7 +32,7 @@ const scenes: Record<SceneId, ComponentType<SceneProps>> = {
   summary: Summary,
 };
 
-/** Color de la marca de agua sobre el fondo de cada escena. La final ya la lleva dentro. */
+/** Watermark colour over each scene's background. The last scene already includes the brand. */
 const brandColor: Partial<Record<SceneId, string>> = {
   greeting: colors.paper,
   commits: colors.ink,

@@ -18,7 +18,7 @@ export function useEnter(delay = 0) {
   return spring({ frame: frame - delay, fps, config: { damping: 16, stiffness: 140 } });
 }
 
-/** Entrada de cartel: sube y aparece. */
+/** Poster entrance: rises and fades in. */
 export function Rise({
   delay = 0,
   distance = 90,
@@ -44,7 +44,7 @@ export function Rise({
   );
 }
 
-/** Fondo de tinta plana con grano de papel y una entrada de franjas. */
+/** Flat ink background with paper grain and a striped wipe-in. */
 export function Poster({
   background,
   accent,

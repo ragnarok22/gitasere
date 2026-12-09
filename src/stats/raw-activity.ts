@@ -8,7 +8,7 @@ export type RawRepository = {
 
 export type RawCommitDay = {
   repositoryId: string;
-  /** Fecha ISO tal como la devuelve GitHub (`occurredAt`). */
+  /** ISO date exactly as GitHub returns it (`occurredAt`). */
   occurredAt: string;
   commitCount: number;
 };

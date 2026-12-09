@@ -9,7 +9,7 @@ import { Button } from './ui/button';
 function DemoPoster({ onPlay }: { onPlay?: () => void }) {
   return (
     <div className="relative aspect-[9/16] w-full bg-tomato">
-      <Image src="/demo-poster.webp" alt="" fill unoptimized />
+      <Image src="/demo-poster.webp" alt="" fill loading="eager" unoptimized />
       <div className="absolute inset-x-0 bottom-[18%] flex justify-center">
         <Button onClick={onPlay} disabled={!onPlay} variant="mango">
           {onPlay ? 'Ver el ejemplo' : 'Cargando…'}

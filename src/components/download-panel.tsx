@@ -30,7 +30,7 @@ export function DownloadPanel({ stats }: { stats: WrappedStats }) {
   async function generate() {
     controller.current = new AbortController();
     const { signal } = controller.current;
-    setState({ status: 'working', progress: 0, label: 'Preparando los instrumentos' });
+    setState({ status: 'working', progress: 0, label: 'Calentando los timbales' });
     try {
       const blob = await createVideo(
         stats,
@@ -48,7 +48,7 @@ export function DownloadPanel({ stats }: { stats: WrappedStats }) {
     return (
       <div className="flex flex-col gap-3">
         <Progress value={state.progress} label={state.label} />
-        <p className="text-xl">No cierres ni cambies de pestaña mientras se cocina.</p>
+        <p className="text-xl">No cierres esta pestaña, que se enfría.</p>
       </div>
     );
   }
@@ -57,24 +57,20 @@ export function DownloadPanel({ stats }: { stats: WrappedStats }) {
     return (
       <div className="flex flex-col items-start gap-3">
         <a ref={link} href={state.url} download={fileName} className={buttonVariants()}>
-          Descargar MP4
+          Descargar otra vez
         </a>
-        <p className="text-xl">
-          Listo: <span className="break-all font-mono text-base">{fileName}</span>
-        </p>
+        <p className="text-xl">¡Ahí lo tienes! Búscalo en tus descargas.</p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <Button onClick={generate}>Crear mi video</Button>
-      {state.status === 'error' ? (
+      <Button onClick={generate}>Descargar mi peliculón</Button>
+      {state.status === 'error' && (
         <p role="alert" className="bg-ink px-4 py-2 text-xl text-paper">
           {state.message}
         </p>
-      ) : (
-        <p className="text-xl">Vertical, en MP4 y con música.</p>
       )}
     </div>
   );

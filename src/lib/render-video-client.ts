@@ -35,7 +35,7 @@ async function renderInBrowser(
     inputProps,
     licenseKey: 'free-license',
     signal,
-    onProgress: ({ progress }) => onProgress(progress, 'Cocinando el video en tu equipo'),
+    onProgress: ({ progress }) => onProgress(progress, 'Empaquetando tu peliculón'),
   });
   return result.getBlob();
 }
@@ -53,7 +53,7 @@ async function renderOnServer(
   onProgress: ProgressHandler,
   signal: AbortSignal,
 ): Promise<Blob> {
-  onProgress(0, 'Pidiendo turno en el estudio');
+  onProgress(0, 'Marcando en la cola');
   const { id } = await readJson(
     await fetch('/api/renders', {
       method: 'POST',
@@ -70,7 +70,9 @@ async function renderOnServer(
     if (job.state === 'done') break;
     onProgress(
       job.progress,
-      job.state === 'queued' ? 'En la cola del estudio' : 'Cocinando el video en el servidor',
+      job.state === 'queued'
+        ? 'Haciendo la cola, ¿quién es el último?'
+        : 'Empaquetando tu peliculón',
     );
   }
   const file = await fetch(`/api/renders/${id}/file`, { signal });

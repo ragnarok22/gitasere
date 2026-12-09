@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ERROR_MESSAGES } from '../shared/errors';
 import { type WrappedStats, wrappedStatsSchema } from '../stats/schema';
 import { DownloadPanel } from './download-panel';
+import { LoadingPoster } from './loading-poster';
 import { StatsSummary } from './stats-summary';
 import { Button } from './ui/button';
 
@@ -48,16 +49,7 @@ export function Wrapped({ username }: { username: string }) {
     return () => controller.current?.abort();
   }, [load]);
 
-  if (state.status === 'loading') {
-    return (
-      <div role="status" className="mt-16">
-        <p className="font-slab text-4xl leading-tight">Aguanta ahí, @{username}</p>
-        <p className="mt-3 text-2xl">
-          Estamos revisando tu año mes por mes. Si metiste mucha mano, se demora un poquito.
-        </p>
-      </div>
-    );
-  }
+  if (state.status === 'loading') return <LoadingPoster username={username} />;
 
   if (state.status === 'error') {
     return (

@@ -10,7 +10,7 @@ async function search(page: Page, username: string) {
 /** Creates the video from the UI, downloads it and checks the real file. */
 async function createAndVerify(page: Page, username: string) {
   const downloading = page.waitForEvent('download', { timeout: 4 * 60_000 });
-  await page.getByRole('button', { name: 'Crear mi video' }).click();
+  await page.getByRole('button', { name: 'Descargar mi peliculón' }).click();
   const download = await downloading;
   const year = /Tu (\d{4})/.exec(
     (await page.getByRole('heading', { level: 1 }).textContent()) ?? '',
@@ -33,7 +33,7 @@ test('handles a user with no activity', async ({ page }) => {
   await search(page, 'idle');
   const stats = page.getByRole('region', { name: 'Las cifras' });
   await expect(stats.locator('[data-stat="commits"] dd')).toHaveText('0');
-  await expect(page.getByRole('button', { name: 'Crear mi video' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Descargar mi peliculón' })).toBeVisible();
 });
 
 for (const [username, message] of [

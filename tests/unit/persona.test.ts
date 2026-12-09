@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pickPersona } from '../../src/stats/persona';
 import type { WrappedStats } from '../../src/stats/schema';
-import { personaCopy } from '../../src/video/copy';
+import { cardName, personaCopy } from '../../src/video/copy';
 
 type Input = Parameters<typeof pickPersona>[0];
 
@@ -39,7 +39,9 @@ describe('pickPersona', () => {
     ['relaxed', { tier: 'low', totalCommits: 10 }],
     ['resting', { tier: 'none', totalCommits: 0, pullRequests: 0 }],
     ['collaborator', { tier: 'low', totalCommits: 0, pullRequests: 1 }],
-    ['collaborator', { pullRequests: 200 }],
+    ['collaborator', { pullRequests: 80 }],
+    // Plenty of PRs, but small next to the commits: not what stands out.
+    ['builder', { totalCommits: 3000, pullRequests: 200 }],
     ['friday', { fridays: { commits: 90, busiest: null } }],
     ['weekend', { weekdayCommits: [20, 20, 20, 20, 20, 50, 50] }],
     [
@@ -53,6 +55,10 @@ describe('pickPersona', () => {
     ['marathon', { busiestDay: { date: '2026-03-02', commits: 120 } }],
   ])('picks %s', (expected, overrides) => {
     expect(persona(overrides)).toBe(expected);
+  });
+
+  it('needs a long streak, not just a good month', () => {
+    expect(persona({ longestStreak: { days: 33, start: '', end: '' } })).toBe('builder');
   });
 
   it('does not read habits into a handful of commits', () => {
@@ -82,6 +88,16 @@ describe('personaCopy', () => {
     expect(copy.reason).not.toMatch(/undefined|NaN/);
   });
 
+  it('does not call someone a PR machine over one pull request', () => {
+    const copy = personaCopy({
+      ...base,
+      persona: 'collaborator',
+      totalCommits: 0,
+      pullRequests: 1,
+    });
+    expect(copy).toEqual({ title: 'Mano amiga', reason: '1 pull request en repos públicos' });
+  });
+
   it('talks about issues when there are no pull requests', () => {
     const copy = personaCopy({
       ...base,
@@ -92,4 +108,19 @@ describe('personaCopy', () => {
     });
     expect(copy).toEqual({ title: 'Voz que avisa', reason: '1 issue en repos públicos' });
   });
+});
+
+describe('cardName', () => {
+  const named = (name: string | null) => cardName({ ...base, persona: 'builder', name });
+
+  it('shows the display name when the video fonts can draw it', () => {
+    expect(named('José Núñez')).toBe('José Núñez');
+  });
+
+  it.each([null, 'Дмитрий', '王小明', 'Asere 🚀', 'a'.repeat(40)])(
+    'falls back to the username for %j',
+    (name) => {
+      expect(named(name)).toBe('asere');
+    },
+  );
 });

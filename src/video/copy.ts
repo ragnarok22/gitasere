@@ -1,4 +1,5 @@
 import { formatNumber, monthName, plural, weekdayPlural } from '../shared/format';
+import { countedLanguages, PR_MACHINE_MIN } from '../stats/persona';
 import type { WrappedStats } from '../stats/schema';
 
 const byTier = {
@@ -36,6 +37,12 @@ function collaborations({ pullRequests, issues }: WrappedStats) {
 
 const stamps = { high: 'CANDELA', medium: 'EN TALLA', low: 'SUAVE', none: 'EN REPOSO' } as const;
 
+/** The video fonts only ship Latin glyphs, and a long name would push the card off screen. */
+const DRAWABLE_NAME = /^[\u0020-\u007e\u00a0-\u00ff]{1,28}$/;
+
+export const cardName = ({ name, username }: WrappedStats): string =>
+  name && DRAWABLE_NAME.test(name) ? name : username;
+
 /** Persona titles avoid articles so they fit anyone. Every reason quotes a real number. */
 export function personaCopy(stats: WrappedStats): { title: string; reason: string } {
   const { totalCommits, fridays, weekdayCommits, pullRequests, issues } = stats;
@@ -58,7 +65,7 @@ export function personaCopy(stats: WrappedStats): { title: string; reason: strin
     case 'collaborator':
       return pullRequests
         ? {
-            title: 'Máquina de PRs',
+            title: pullRequests >= PR_MACHINE_MIN ? 'Máquina de PRs' : 'Mano amiga',
             reason: `${plural(pullRequests, 'pull request', 'pull requests')} en repos públicos`,
           }
         : {
@@ -78,7 +85,7 @@ export function personaCopy(stats: WrappedStats): { title: string; reason: strin
     case 'polyglot':
       return {
         title: 'Políglota del barrio',
-        reason: `${stats.languages.filter((l) => l.share >= 0.05).length} lenguajes con peso propio`,
+        reason: `${countedLanguages(stats.languages)} lenguajes con peso propio`,
       };
     case 'consistent':
       return {

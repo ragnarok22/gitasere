@@ -119,7 +119,9 @@ export function Calendar({ stats }: SceneProps) {
                       width: CELL,
                       height: CELL + 18,
                       backgroundColor: isPeak ? colors.paper : color(byDate.get(date) ?? 0),
-                      opacity: date > stats.periodEnd ? 0.15 : lit ? 1 : 0.18,
+                      // Empty days stay brighter so the grid does not vanish for quiet years.
+                      opacity:
+                        date > stats.periodEnd ? 0.15 : lit ? 1 : byDate.has(date) ? 0.25 : 0.65,
                       transform: isPeak ? `scale(${pop})` : 'none',
                     }}
                   />

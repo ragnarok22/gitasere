@@ -1,6 +1,6 @@
 import { Img, useCurrentFrame } from 'remotion';
 import { formatNumber, plural, weekdayName } from '../../shared/format';
-import { personaCopy, videoCopy } from '../copy';
+import { cardName, personaCopy, videoCopy } from '../copy';
 import { Headline, Label, Poster, Rise, Sunburst, useEnter } from '../primitives';
 import { CUES } from '../scene-plan';
 import { colors, fonts, nameSize } from '../theme';
@@ -21,6 +21,7 @@ export function Card({ stats, avatarUrl }: SceneProps) {
   const copy = videoCopy(stats);
   const { title } = personaCopy(stats);
   const handle = `@${stats.username}`;
+  const name = cardName(stats);
   const [topRepo] = stats.topRepos;
 
   // Zeros are left out: the card shows what happened, not what did not.
@@ -63,6 +64,8 @@ export function Card({ stats, avatarUrl }: SceneProps) {
             alignItems: 'center',
             padding: '22px 34px',
             backgroundColor: colors.tomato,
+            // Card radius minus its border: the browser renderer does not clip children to it.
+            borderRadius: '22px 22px 0 0',
           }}
         >
           <Headline size={48} color={colors.paper} shadow={colors.ink}>
@@ -78,11 +81,8 @@ export function Card({ stats, avatarUrl }: SceneProps) {
           </div>
           <div style={{ width: 500 }}>
             <div style={fieldName}>Nombre</div>
-            <Headline
-              size={nameSize(stats.name ?? stats.username, 50, 500)}
-              style={{ overflowWrap: 'anywhere' }}
-            >
-              {stats.name ?? stats.username}
+            <Headline size={nameSize(name, 50, 500)} style={{ overflowWrap: 'anywhere' }}>
+              {name}
             </Headline>
             <div style={{ ...fieldName, color: colors.ink, marginBottom: 20 }}>{handle}</div>
             <div style={fieldName}>Categoría</div>

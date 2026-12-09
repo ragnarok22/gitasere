@@ -1,0 +1,16 @@
+# GitAsere
+
+> GitAsere convierte la actividad pública de un usuario de GitHub en un resumen anual en español cubano. Basta con introducir el nombre de usuario para descargar un video vertical MP4 o una tarjeta PNG, sin registro ni conexión de cuenta.
+
+El resumen muestra commits, rachas, repositorios, lenguajes estimados, pull requests e incidencias. Usa datos de repositorios públicos del año en curso, desde el 1 de enero hasta hoy. Durante enero muestra el año anterior completo.
+
+GitAsere es un proyecto de código abierto independiente de GitHub.
+
+## Aplicación
+
+- [GitAsere](https://gitasere.vercel.app/): Crea un resumen con tu usuario de GitHub o mira el video de ejemplo.
+
+## Código y documentación
+
+- [README](https://raw.githubusercontent.com/ragnarok22/gitasere/main/README.md): Funciones, cálculo de estadísticas, instalación y despliegue. Documentación en inglés.
+- [Repositorio de GitAsere](https://github.com/ragnarok22/gitasere): Código fuente e historial del proyecto.

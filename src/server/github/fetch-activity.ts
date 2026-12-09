@@ -80,6 +80,34 @@ async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promi
   return results;
 }
 
+/** All months and their split windows share the same request limit for this recap. */
+function createCommitQuery(login: string) {
+  const waiting: (() => void)[] = [];
+  let active = 0;
+  let failure: { error: unknown } | undefined;
+
+  return async (from: string, to: string) => {
+    if (active === CONCURRENCY) {
+      await new Promise<void>((resolve) => waiting.push(resolve));
+    } else {
+      active++;
+    }
+
+    try {
+      if (failure) throw failure.error;
+      return await githubQuery(commitsSchema, COMMITS_QUERY, { login, from, to });
+    } catch (error) {
+      // Once the recap cannot complete, queued windows should not start new requests.
+      failure ??= { error };
+      throw error;
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else active--;
+    }
+  };
+}
+
 type CommitGroup = z.infer<
   typeof commitsSchema
 >['user']['contributionsCollection']['commitContributionsByRepository'][number];
@@ -89,11 +117,11 @@ type CommitGroup = z.infer<
  * the cap is split in two at midnight until it fits or only a single day is left.
  */
 async function fetchCommitGroups(
-  login: string,
+  query: ReturnType<typeof createCommitQuery>,
   from: string,
   to: string,
 ): Promise<{ groups: CommitGroup[]; truncated: boolean }> {
-  const { user } = await githubQuery(commitsSchema, COMMITS_QUERY, { login, from, to });
+  const { user } = await query(from, to);
   const groups = user.contributionsCollection.commitContributionsByRepository;
   if (groups.length < MAX_REPOSITORIES) return { groups, truncated: false };
 
@@ -101,8 +129,10 @@ async function fetchCommitGroups(
   const middle = Math.floor((start + Date.parse(to)) / 2 / DAY_MS) * DAY_MS;
   if (middle <= start) return { groups, truncated: true };
 
-  const first = await fetchCommitGroups(login, from, new Date(middle - 1000).toISOString());
-  const second = await fetchCommitGroups(login, new Date(middle).toISOString(), to);
+  const [first, second] = await Promise.all([
+    fetchCommitGroups(query, from, new Date(middle - 1000).toISOString()),
+    fetchCommitGroups(query, new Date(middle).toISOString(), to),
+  ]);
   return {
     groups: [...first.groups, ...second.groups],
     truncated: first.truncated || second.truncated,
@@ -113,8 +143,9 @@ export async function fetchActivity(username: string, period: WrappedPeriod): Pr
   const owner = await fetchOwner(username);
   const login = owner.login;
 
+  const queryCommits = createCommitQuery(login);
   const months = await mapLimit(monthWindows(period), CONCURRENCY, ({ from, to }) =>
-    fetchCommitGroups(login, from, to),
+    fetchCommitGroups(queryCommits, from, to),
   );
 
   const repositories = new Map<string, RawRepository>();

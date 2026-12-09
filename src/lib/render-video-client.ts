@@ -42,10 +42,18 @@ async function renderInBrowser(
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function readRenderError(response: Response): Promise<Error> {
+  const body = await response.json().catch((error: unknown) => {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  });
+  const message = body?.error?.message;
+  return new Error(typeof message === 'string' ? message : ERROR_MESSAGES.render_failed);
+}
+
 async function readJson(response: Response) {
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error?.message ?? ERROR_MESSAGES.render_failed);
-  return body;
+  if (!response.ok) throw await readRenderError(response);
+  return response.json();
 }
 
 async function renderOnServer(
@@ -76,7 +84,7 @@ async function renderOnServer(
     );
   }
   const file = await fetch(`/api/renders/${id}/file`, { method: 'POST', signal });
-  if (!file.ok) await readJson(file);
+  if (!file.ok) throw await readRenderError(file);
   return file.blob();
 }
 

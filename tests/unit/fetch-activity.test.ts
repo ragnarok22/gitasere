@@ -21,12 +21,13 @@ const repo = (id: string, isPrivate: boolean) => ({
   },
 });
 
-function mockGitHub(responses: Record<string, unknown>) {
+function mockGitHub(responses: Record<string, unknown>, onCommit?: () => Promise<void>) {
   const calls: { query: string; variables: Record<string, unknown> }[] = [];
   vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
     const body = JSON.parse(init.body as string) as (typeof calls)[number];
     calls.push(body);
     const name = /query (\w+)/.exec(body.query)?.[1] ?? '';
+    if (name === 'Commits') await onCommit?.();
     const response = responses[name];
     return response instanceof Response ? response : Response.json({ data: response });
   });
@@ -64,20 +65,30 @@ describe('fetchActivity', () => {
     expect(raw).toMatchObject({ login: 'Asere', pullRequests: 4, issues: 1, isPartial: false });
   });
 
-  it('marks the result as partial when a single day exceeds the cap', async () => {
-    mockGitHub({
-      ...base,
-      Commits: {
-        user: {
-          contributionsCollection: {
-            commitContributionsByRepository: Array.from({ length: 100 }, (_, i) =>
-              repo(`r${i}`, false),
-            ),
+  it('marks capped days as partial and keeps split windows within the request limit', async () => {
+    let active = 0;
+    let peak = 0;
+    mockGitHub(
+      {
+        ...base,
+        Commits: {
+          user: {
+            contributionsCollection: {
+              commitContributionsByRepository: Array.from({ length: 100 }, (_, i) =>
+                repo(`r${i}`, false),
+              ),
+            },
           },
         },
       },
-    });
+      async () => {
+        peak = Math.max(peak, ++active);
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        active--;
+      },
+    );
     expect((await fetchActivity('asere', period)).isPartial).toBe(true);
+    expect(peak).toBe(3);
   });
 
   it('splits a window that hits the cap so no repository is lost', async () => {

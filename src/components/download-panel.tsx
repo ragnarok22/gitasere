@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createVideo } from '../lib/render-video-client';
 import { videoFileName } from '../shared/format';
 import type { WrappedStats } from '../stats/schema';
-import { Button, buttonVariants } from './ui/button';
+import { Button } from './ui/button';
+import { buttonVariants } from './ui/button-variants';
 import { Progress } from './ui/progress';
 
 type State =

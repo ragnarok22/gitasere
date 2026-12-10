@@ -32,7 +32,6 @@ export default function Home() {
             <GitAsereLogo />
           </p>
           <div>
-            <p className="mb-3 text-2xl font-bold">¿Qué bolá, coder?</p>
             <h1 className="font-slab text-[clamp(2.375rem,5.5vw,4.5rem)] leading-[1.02] text-balance text-paper [text-shadow:0.06em_0.06em_0_var(--color-ink)]">
               Tu resumen anual de GitHub en video
             </h1>

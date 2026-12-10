@@ -253,6 +253,15 @@ describe('sign in', () => {
     expect(response.headers.getSetCookie()[0]).toMatch(/^gitasere_session=;.*Max-Age=0/);
   });
 
+  it('says which variable is wrong when the setup is incomplete', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubEnv('SITE_URL', '');
+    await status();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('SITE_URL'));
+    expect(warn.mock.calls.join()).not.toContain('client-secret');
+    warn.mockRestore();
+  });
+
   it('is disabled without a configured GitHub App', async () => {
     expect(await (await status()).json()).toEqual({
       enabled: true,

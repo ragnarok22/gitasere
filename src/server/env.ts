@@ -25,7 +25,14 @@ const appSchema = z.object({
 
 /** Signing in is optional: without a configured GitHub App the site only reads public data. */
 export function githubApp(): z.infer<typeof appSchema> | null {
-  return appSchema.safeParse(process.env).data ?? null;
+  const parsed = appSchema.safeParse(process.env);
+  if (parsed.success) return parsed.data;
+  // Someone who set up the app expects the option to show: say why it does not. Names only.
+  if (process.env.GITHUB_APP_CLIENT_ID) {
+    const names = parsed.error.issues.map((issue) => issue.path.join('.'));
+    console.warn(`Sign-in is disabled, check these variables: ${names.join(', ')}`);
+  }
+  return null;
 }
 
 export function requireGithubApp(): z.infer<typeof appSchema> {

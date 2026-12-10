@@ -33,7 +33,7 @@ test('shows the numbers without counting private repositories', async ({ page })
 test('adds private repositories after signing in, without naming them', async ({ page }) => {
   await page.goto('/');
   // One click from the landing page to the numbers.
-  await page.getByRole('link', { name: 'Conectar mi GitHub' }).click();
+  await page.getByRole('link', { name: 'Incluir mis repos privados' }).click();
 
   const stats = page.getByRole('region', { name: 'Las cifras' });
   // 3 public commits plus 3 private ones.

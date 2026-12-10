@@ -33,9 +33,11 @@ export default function Home() {
           </p>
           <div>
             <h1 className="font-slab text-[clamp(2.375rem,5.5vw,4.5rem)] leading-[1.02] text-balance text-paper [text-shadow:0.06em_0.06em_0_var(--color-ink)]">
-              Tu resumen anual de GitHub en video
+              ¿Qué bolá, asere?
             </h1>
-            <p className="mt-4 text-3xl font-bold sm:text-4xl">Tu año en commits, pero cubaneao.</p>
+            <p className="mt-4 text-3xl font-bold sm:text-4xl">
+              Tu resumen anual de GitHub en video
+            </p>
           </div>
           <div className="max-w-2xl border-4 border-ink bg-paper p-5 shadow-[10px_10px_0_var(--color-ink)] sm:p-7">
             <UsernameForm />

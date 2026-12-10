@@ -17,9 +17,7 @@ async function socialImage(page: Page) {
 test('publishes the homepage in HTML and the sitemap', async ({ page }) => {
   await page.goto('/?source=example');
   await expect(page).toHaveTitle('Resumen anual de GitHub en video | GitAsere');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Tu resumen anual de GitHub en video',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué bolá, coder?');
   await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
     'content',
     /GitHub Wrapped en español/,

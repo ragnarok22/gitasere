@@ -34,6 +34,11 @@ export function requireGithubApp(): z.infer<typeof appSchema> {
   return app;
 }
 
+/** Where the user installs the app and chooses the repositories to share. */
+export function installUrl(slug: string): string {
+  return `https://github.com/apps/${slug}/installations/new`;
+}
+
 export function positiveInt(value: string | undefined, fallback: number): number {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;

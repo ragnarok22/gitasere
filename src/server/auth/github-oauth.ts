@@ -22,7 +22,8 @@ const viewerSchema = z.object({ viewer: z.object({ id: z.string(), login: z.stri
 const redirectUri = (siteUrl: string) => new URL('/api/auth/github/callback', siteUrl).href;
 const random = () => randomBytes(32).toString('base64url');
 
-export function startLogin(): { url: string; state: string } {
+/** `fromSetup` marks a visitor GitHub has just sent back from the app's install page. */
+export function startLogin(fromSetup: boolean): { url: string; state: string } {
   const app = requireGithubApp();
   const state = random();
   const verifier = random();
@@ -34,13 +35,16 @@ export function startLogin(): { url: string; state: string } {
     code_challenge: createHash('sha256').update(verifier).digest('base64url'),
     code_challenge_method: 'S256',
   }).toString();
-  return { url: url.href, state: `${state}.${verifier}` };
+  const cookie = `${state}.${verifier}${fromSetup ? '.setup' : ''}`;
+  return { url: url.href, state: cookie };
 }
 
-export async function completeLogin(request: Request): Promise<Session> {
+export async function completeLogin(
+  request: Request,
+): Promise<{ session: Session; fromSetup: boolean }> {
   const app = requireGithubApp();
   const params = new URL(request.url).searchParams;
-  const [state, verifier] = readCookie(request, STATE_COOKIE)?.split('.') ?? [];
+  const [state, verifier, setup] = readCookie(request, STATE_COOKIE)?.split('.') ?? [];
   const code = params.get('code');
   if (!code || !state || !verifier || params.get('state') !== state) {
     throw new AppError('session_expired', 'invalid state');
@@ -64,10 +68,11 @@ export async function completeLogin(request: Request): Promise<Session> {
   if (!token.success) throw new AppError('upstream', 'token exchange failed');
 
   const { viewer } = await githubQuery(viewerSchema, VIEWER_QUERY, {}, token.data.access_token);
-  return {
+  const session = {
     token: token.data.access_token,
     login: viewer.login,
     userId: viewer.id,
     expiresAt: Date.now() + token.data.expires_in * 1000,
   };
+  return { session, fromSetup: setup === 'setup' };
 }

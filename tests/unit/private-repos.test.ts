@@ -162,7 +162,7 @@ describe('session cookie', () => {
 
 describe('sign in', () => {
   async function start() {
-    const response = await login();
+    const response = await login(new Request(`${SITE}/api/auth/github`));
     const location = new URL(response.headers.get('location') ?? '');
     const cookie = response.headers.getSetCookie()[0] ?? '';
     return { response, location, cookie };
@@ -205,6 +205,48 @@ describe('sign in', () => {
     }
   });
 
+  /** Signs in through both routes and returns where the visitor ends up. */
+  async function landing(query = '') {
+    const started = await login(new Request(`${SITE}/api/auth/github${query}`));
+    const state = new URL(started.headers.get('location') ?? '').searchParams.get('state');
+    const cookie = started.headers.getSetCookie()[0]?.split(';')[0] ?? '';
+    const done = await callback(
+      new Request(`${SITE}/api/auth/github/callback?code=good&state=${state}`, {
+        headers: { cookie },
+      }),
+    );
+    expect(done.headers.getSetCookie().join()).toContain('gitasere_session=');
+    return done.headers.get('location');
+  }
+
+  it('goes straight on to choosing repositories when the app is not installed', async () => {
+    mockGitHub({ installations: [] });
+    expect(await landing()).toBe('https://github.com/apps/gitasere-test/installations/new');
+  });
+
+  it('shows the recap once the app is installed', async () => {
+    mockGitHub();
+    expect(await landing()).toBe(`${SITE}/mi-resumen`);
+    expect(await landing('?installation_id=7&setup_action=install')).toBe(`${SITE}/mi-resumen`);
+  });
+
+  it('does not send back to GitHub someone who just came from there', async () => {
+    // An organization installation that still waits for an admin leaves nothing installed.
+    mockGitHub({ installations: [] });
+    expect(await landing('?setup_action=request')).toBe(`${SITE}/mi-resumen`);
+  });
+
+  it('still signs in when the installations cannot be checked', async () => {
+    mockGitHub({ installations: [] });
+    const mocked = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: URL | string, init: RequestInit) =>
+      String(url).includes('/user/installations')
+        ? new Response('', { status: 500 })
+        : mocked(url, init),
+    );
+    expect(await landing()).toBe(`${SITE}/mi-resumen`);
+  });
+
   it('signs out by clearing the cookie', async () => {
     const response = await logout();
     expect(response.status).toBe(303);
@@ -218,7 +260,7 @@ describe('sign in', () => {
     });
     vi.stubEnv('SESSION_SECRET', 'short');
     expect(await (await status()).json()).toEqual({ enabled: false, installUrl: null });
-    expect((await login()).status).toBe(500);
+    expect((await login(new Request(`${SITE}/api/auth/github`))).status).toBe(500);
   });
 });
 

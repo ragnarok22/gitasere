@@ -41,7 +41,8 @@ them.
 
 ### Private repositories (optional)
 
-Visitors can sign in at `/mi-resumen` and add their private repositories to their own recap. Without the
+Visitors can sign in from the landing page and add their private repositories to their own recap
+(shown at `/mi-resumen`). Whoever has not installed the app yet goes straight on to choose them. Without the
 variables below the option stays hidden.
 
 1. [Register a GitHub App](https://github.com/settings/apps/new):

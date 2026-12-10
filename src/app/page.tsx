@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ConnectLink } from '../components/connect-link';
+import { ConnectOption } from '../components/connect-option';
 import { DemoVideo } from '../components/demo-video';
 import { GitAsereLogo } from '../components/gitasere-logo';
 import { UsernameForm } from '../components/username-form';
@@ -40,8 +40,7 @@ export default function Home() {
           </div>
           <div className="max-w-2xl border-4 border-ink bg-paper p-5 shadow-[10px_10px_0_var(--color-ink)] sm:p-7">
             <UsernameForm />
-            <p className="mt-4 text-xl leading-snug">Sin registro con datos públicos.</p>
-            <ConnectLink />
+            <ConnectOption />
           </div>
         </div>
         {/* The width also follows the height of the window, so the whole phone stays in view. */}

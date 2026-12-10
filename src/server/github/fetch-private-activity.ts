@@ -75,13 +75,19 @@ async function githubRest<T>(schema: z.ZodType<T>, path: string, token: string):
   return parsed.data;
 }
 
-/** The private repositories the user chose to share that were touched during the year. */
-async function listRepositories(token: string, year: number) {
+/** The app installations the user can reach; none means no repository was shared yet. */
+export async function listInstallations(token: string) {
   const { installations } = await githubRest(
     installationsSchema,
     `/user/installations?per_page=${PAGE_SIZE}`,
     token,
   );
+  return installations;
+}
+
+/** The private repositories the user chose to share that were touched during the year. */
+async function listRepositories(token: string, year: number) {
+  const installations = await listInstallations(token);
   if (installations.length === 0) throw new AppError('not_installed');
 
   const ids = new Set<string>();
